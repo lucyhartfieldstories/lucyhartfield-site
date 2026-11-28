@@ -136,10 +136,42 @@
   }
   function ptsText(t) { return t.unit === 'count' ? t.hearts + ' each' : '+' + t.hearts; }
 
+
+  /* ---------- countdowns (dates live on the sheet's Settings tab) ---------- */
+  var DEADLINE_NAMES = { saveTheDate: 'Save the Date', saveYourSeat: 'Save Your Seat' };
+  function timeLeft(ms) {
+    if (!ms) return { text: 'Date announced soon', state: 'tbd' };
+    var d = ms - Date.now();
+    if (d <= 0) return { text: 'Closed', state: 'closed' };
+    var days = Math.floor(d / 86400000), hrs = Math.floor(d % 86400000 / 3600000), mins = Math.floor(d % 3600000 / 60000);
+    if (days >= 2) return { text: days + ' days left', state: days <= 7 ? 'soon' : 'open', days: days };
+    return { text: (days ? days + 'd ' : '') + hrs + 'h ' + mins + 'm left', state: 'soon', days: days };
+  }
+  var cdData = null, cdTimer = null;
+  function fillCountdowns(deadlines) {
+    if (deadlines) cdData = deadlines;
+    if (!cdData) return;
+    $all('[data-deadline]').forEach(function (el) {
+      var t = timeLeft(cdData[el.getAttribute('data-deadline')]);
+      var out = el.querySelector('[data-left]') || el;
+      out.textContent = t.state === 'closed' && el.hasAttribute('data-closed') ? el.getAttribute('data-closed') : t.text;
+      el.classList.toggle('st-urgent', t.state === 'soon');
+      el.classList.toggle('st-tbd', t.state === 'tbd');
+    });
+    if (!cdTimer) cdTimer = setInterval(function () { fillCountdowns(); }, 30000);
+  }
+  function nextDeadline(dl) {
+    var now = Date.now();
+    if (dl && dl.saveTheDate && dl.saveTheDate > now) return 'saveTheDate';
+    if (dl && dl.saveYourSeat && dl.saveYourSeat > now) return 'saveYourSeat';
+    return dl && !dl.saveTheDate ? 'saveTheDate' : 'saveYourSeat';
+  }
+
   /* ================= LANDING ================= */
   function initLanding() {
     var form = $('#st-rsvp-form');
     if (!form) return;
+    apiGet('tasks').then(function (t) { if (t && t.ok) fillCountdowns(t.deadlines); });
     var msg = $('#st-rsvp-msg');
     var saved = creds();
     if (saved && saved.code) {
@@ -482,12 +514,16 @@
     }).join('') : '<tr><td colspan="3" class="st-empty">No hearts yet. Your first task is waiting!</td></tr>';
     var shareText = 'I joined Lucy Hartfield\'s street team for her debut wedding rom-com. Come be my plus-one!';
     $('#st-dash').innerHTML =
+      '<div class="st-clocks">' +
+      '<div class="st-clock" data-deadline="saveTheDate" data-closed="Names are locked in"><span class="st-clock-l">\uD83D\uDCC5 Save the Date</span><strong data-left></strong><span class="st-clock-s">Top 25 get printed in the book</span></div>' +
+      '<div class="st-clock" data-deadline="saveYourSeat" data-closed="Final seats are set"><span class="st-clock-l">\uD83E\uDE91 Save Your Seat</span><strong data-left></strong><span class="st-clock-s">Final seats, gifts and prizes</span></div>' +
+      '</div>' +
       '<div class="st-dash"><div>' +
       '<div class="st-seat"><p class="st-hi">Hi, ' + esc(me.member.firstName) + '!</p>' +
       '<p class="st-count" id="st-count">0</p><span class="st-count-l">hearts</span><br>' +
       '<span class="st-tierpill ' + tierClass(me.tier) + '"><span aria-hidden="true">' + tierEmoji(me.tier) + '</span>' + esc(me.tier) + '</span>' +
       '<div class="st-progress"><div class="st-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(p.pct) + '"><span id="st-barfill"></span></div><p>' + esc(p.text) + '</p></div>' +
-      '<div class="st-stats"><div><strong>#' + me.rank + '</strong><span>of ' + me.members + '</span></div><div><strong>' + me.referrals.credited + '</strong><span>plus-ones</span></div><div><strong>' + me.pending + '</strong><span>checking</span></div></div>' +
+      '<div class="st-stats"><div><strong>#' + me.rank + '</strong><span>of ' + me.members + '</span></div><div><strong>' + me.referrals.credited + '</strong><span>plus-ones</span></div><div data-deadline="' + nextDeadline(me.deadlines) + '" data-closed="Done"><strong data-left>&nbsp;</strong><span>to ' + DEADLINE_NAMES[nextDeadline(me.deadlines)] + '</span></div></div>' +
       '<div class="actions" style="justify-content:center;margin-top:1.3rem"><a class="st-btn" href="/team/log/">Log hearts</a></div></div>' +
       '<div style="margin-top:1.2rem">' + ladderHtml(me) + '</div>' +
       '<div class="st-panel" style="margin-top:1.2rem"><h2>Your hearts</h2><table class="st-history"><thead><tr><th>Date</th><th>Task</th><th style="text-align:right">Hearts</th></tr></thead><tbody>' + hist + '</tbody></table></div>' +
@@ -504,6 +540,7 @@
     var sh = $('#st-shareref');
     if (sh) sh.addEventListener('click', function () { navigator.share({ title: 'Lucy Hartfield street team', text: shareText, url: me.member.refLink }).catch(function () {}); });
     var pub = $('#st-board-public'); if (pub) pub.closest('section').hidden = true;
+    fillCountdowns(me.deadlines);
     countUp($('#st-count'), me.hearts);
     setTimeout(function () { $('#st-barfill').style.width = p.pct + '%'; }, 80);
   }
