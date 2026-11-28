@@ -1,0 +1,516 @@
+/* Lucy Hartfield street team front end. Talks to the Google Apps Script web app at API_URL. */
+(function () {
+  'use strict';
+
+  // Paste the Apps Script web app URL here (ends in /exec).
+  var API_URL = 'https://script.google.com/macros/s/AKfycbwqW__-PaqhaWNIA6i6AVlDApn_Yb33G2SkgE4ihE0B3BZXkAx7OGRdHCAn9tNY9C9d/exec';
+  var TEAM_HANDLE = 'lucyhartfieldteam';
+  var ML_URL = 'https://assets.mailerlite.com/jsonp/2654190/forms/199364718873282166/subscribe';
+
+  if (window.LH_TEAM_API) API_URL = window.LH_TEAM_API; // local testing override
+
+  /* ---------- small helpers ---------- */
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function store(key, val) {
+    try {
+      if (val === undefined) { var v = localStorage.getItem(key); return v ? JSON.parse(v) : null; }
+      if (val === null) localStorage.removeItem(key); else localStorage.setItem(key, JSON.stringify(val));
+    } catch (e) { return null; }
+    return val;
+  }
+  function plural(n, word) { return n + ' ' + word + (n === 1 ? '' : 's'); }
+  function hearts(n) { return plural(n, 'heart'); }
+
+  function api(action, payload) {
+    if (!API_URL) return Promise.resolve({ ok: false, error: 'The street team opens very soon. Join the newsletter and you\'ll be the first to know!' });
+    var body = Object.assign({ action: action }, payload || {});
+    return fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), redirect: 'follow' })
+      .then(function (r) { return r.json(); })
+      .catch(function () { return { ok: false, error: 'We couldn\'t reach the team server. Check your connection and try again.' }; });
+  }
+  function apiGet(action) {
+    if (!API_URL) return Promise.resolve({ ok: false });
+    var sep = API_URL.indexOf('?') === -1 ? '?' : '&';
+    return fetch(API_URL + sep + 'action=' + encodeURIComponent(action), { redirect: 'follow' })
+      .then(function (r) { return r.json(); })
+      .catch(function () { return { ok: false }; });
+  }
+
+  function showMsg(el, text, kind) {
+    if (!el) return;
+    el.textContent = text;
+    el.className = 'st-msg st-show ' + (kind === 'ok' ? 'st-ok' : 'st-err');
+    el.setAttribute('role', kind === 'ok' ? 'status' : 'alert');
+  }
+  function hideMsg(el) { if (el) el.className = 'st-msg'; }
+  function busy(btn, on) { if (btn) { btn.disabled = !!on; btn.setAttribute('aria-busy', on ? 'true' : 'false'); } }
+
+  function burst(x, y, n) {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    for (var i = 0; i < (n || 14); i++) {
+      var s = document.createElement('span');
+      s.className = 'st-burst';
+      s.textContent = '♥';
+      var a = Math.random() * Math.PI * 2, d = 60 + Math.random() * 110;
+      s.style.left = x + 'px'; s.style.top = y + 'px';
+      s.style.setProperty('--dx', Math.cos(a) * d + 'px');
+      s.style.setProperty('--dy', Math.sin(a) * d - 40 + 'px');
+      s.style.setProperty('--rot', (Math.random() * 80 - 40) + 'deg');
+      s.style.fontSize = (0.9 + Math.random() * 1.1) + 'rem';
+      document.body.appendChild(s);
+      setTimeout(function (el) { return function () { el.remove(); }; }(s), 1200);
+    }
+  }
+  function burstFrom(el) {
+    if (!el) return;
+    var r = el.getBoundingClientRect();
+    burst(r.left + r.width / 2, r.top + r.height / 2, 18);
+  }
+
+  function copyText(text, btn) {
+    function done() { if (btn) { var t = btn.textContent; btn.textContent = 'Copied!'; setTimeout(function () { btn.textContent = t; }, 1600); } }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, done);
+    else { var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e) {} ta.remove(); done(); }
+  }
+
+  /* ---------- referral capture (any team page) ---------- */
+  (function () {
+    try {
+      var ref = new URLSearchParams(location.search).get('ref');
+      if (ref && /^[A-Za-z]+-\d{4}$/.test(ref)) store('lh_team_ref', ref.toUpperCase());
+    } catch (e) {}
+  })();
+
+  function creds() { return store('lh_team'); }
+  function saveCreds(c) { store('lh_team', c); }
+  function signOut() { store('lh_team', null); location.reload(); }
+
+  /* ---------- image compression (also strips EXIF/GPS) ---------- */
+  function compressImage(file) {
+    return new Promise(function (resolve, reject) {
+      if (!file || !/^image\//.test(file.type)) { reject(new Error('Please choose an image.')); return; }
+      var reader = new FileReader();
+      reader.onerror = function () { reject(new Error('We couldn\'t read that image.')); };
+      reader.onload = function () {
+        var img = new Image();
+        img.onerror = function () { reject(new Error('We couldn\'t open that image. Try a PNG or JPG screenshot.')); };
+        img.onload = function () {
+          var max = 1600, w = img.naturalWidth, h = img.naturalHeight;
+          var scale = Math.min(1, max / Math.max(w, h));
+          var c = document.createElement('canvas');
+          c.width = Math.round(w * scale); c.height = Math.round(h * scale);
+          var ctx = c.getContext('2d');
+          ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+          ctx.drawImage(img, 0, 0, c.width, c.height);
+          var url = c.toDataURL('image/jpeg', 0.82);
+          resolve({ mime: 'image/jpeg', data: url.split(',')[1], preview: url });
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  /* ---------- MailerLite (newsletter) ---------- */
+  function subscribeNewsletter(name, email) {
+    try {
+      var fd = new FormData();
+      fd.append('fields[name]', name);
+      fd.append('fields[email]', email);
+      fd.append('ml-submit', '1');
+      fd.append('anticsrf', 'true');
+      fetch(ML_URL, { method: 'POST', mode: 'no-cors', body: fd }).catch(function () {});
+    } catch (e) {}
+  }
+
+  /* ---------- copy for caps ---------- */
+  function capText(t) {
+    var each = t.unit === 'count' ? 'each' : '';
+    if (t.period === 'once') return 'Once';
+    if (t.period === 'week') return 'Up to ' + t.max + ' a week';
+    if (t.period === 'month') return 'Up to ' + t.max + ' a month';
+    if (t.period === 'total') return t.max ? 'Up to ' + t.max + ' total' : 'No limit';
+    return each;
+  }
+  function ptsText(t) { return t.unit === 'count' ? t.hearts + ' each' : '+' + t.hearts; }
+
+  /* ================= LANDING ================= */
+  function initLanding() {
+    var form = $('#st-rsvp-form');
+    if (!form) return;
+    var msg = $('#st-rsvp-msg');
+    var saved = creds();
+    if (saved && saved.code) {
+      var back = $('#st-welcome-back');
+      if (back) { back.hidden = false; $('#st-wb-name').textContent = saved.firstName || 'friend'; }
+    }
+    var ref = store('lh_team_ref');
+    if (ref) { var rn = $('#st-ref-note'); if (rn) { rn.hidden = false; } }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      hideMsg(msg);
+      var btn = $('button[type=submit]', form);
+      var data = {
+        firstName: form.firstName.value.trim(),
+        email: form.email.value.trim(),
+        displayName: form.displayName.value.trim(),
+        instagram: form.instagram.value.trim(),
+        tiktok: form.tiktok.value.trim(),
+        platforms: $all('input[name=platforms]:checked', form).map(function (i) { return i.value; }).join(', '),
+        trope: form.trope.value.trim(),
+        region: form.region.value.trim(),
+        showOnBoard: form.showOnBoard.checked,
+        age18: form.age18.checked,
+        agree: form.agree.checked,
+        website: form.website.value,
+        ref: store('lh_team_ref') || ''
+      };
+      if (!data.firstName) { showMsg(msg, 'Please add your first name.'); form.firstName.focus(); return; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(data.email)) { showMsg(msg, 'That email doesn\'t look quite right.'); form.email.focus(); return; }
+      if (!data.age18) { showMsg(msg, 'The street team is for readers 18 and older.'); return; }
+      if (!data.agree) { showMsg(msg, 'Please agree to the street team rules.'); return; }
+      busy(btn, true);
+      api('rsvp', data).then(function (res) {
+        busy(btn, false);
+        if (!res.ok) { showMsg(msg, res.error || 'Something went wrong. Please try again.'); return; }
+        if (form.newsletter.checked) subscribeNewsletter(data.firstName, data.email);
+        saveCreds({ email: data.email.toLowerCase(), code: res.code, firstName: res.firstName });
+        store('lh_team_ref', null);
+        showPlaceCard(res);
+      });
+    });
+  }
+
+  function showPlaceCard(res) {
+    var card = $('#st-rsvp-card');
+    card.innerHTML =
+      '<div class="st-placecard" aria-live="polite">' +
+      '<span class="st-script">Your seat is saved!</span>' +
+      '<p style="margin:.6rem 0 0">Welcome to the wedding party, ' + esc(res.firstName) + '. Here\'s your member code. We emailed it to you too.</p>' +
+      '<div class="st-code" id="st-newcode">' + esc(res.code) + '</div>' +
+      '<p class="st-fine">You just earned your first ' + hearts(res.hearts || 0) + ' for RSVPing.</p>' +
+      '<p style="margin:1.3rem 0 .2rem;font-weight:700">Bring a plus-one</p>' +
+      '<p class="st-fine">Share your link. When a friend joins and logs their first task, you earn hearts.</p>' +
+      '<div class="st-copy"><input readonly value="' + esc(res.refLink) + '" aria-label="Your plus-one link"><button type="button" class="st-btn st-small" id="st-copyref">Copy</button></div>' +
+      '<div class="actions"><a class="st-btn" href="/team/log/">Log your first hearts</a><a class="st-btn st-line" href="/team/hearts/">See your seat</a></div>' +
+      '</div>';
+    $('#st-copyref').addEventListener('click', function (e) { copyText(res.refLink, e.currentTarget); });
+    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setTimeout(function () { burstFrom($('#st-newcode')); }, 350);
+  }
+
+  /* ================= SIGN IN (log + hearts) ================= */
+  function signInFlow(container, onReady) {
+    var c = creds();
+    if (c && c.email && c.code) { onReady(c); return; }
+    container.innerHTML =
+      '<div class="st-signin st-sheet">' +
+      '<div class="st-sheet-top"><h2>Find your seat</h2></div>' +
+      '<p class="st-help">Use the email you RSVP\'d with and the member code from your welcome email (it looks like <strong>CAKE-1234</strong>).</p>' +
+      '<form class="st-form" id="st-signin-form" novalidate>' +
+      '<div class="st-field"><label for="si-email">Email</label><input id="si-email" name="email" type="email" autocomplete="email" required></div>' +
+      '<div class="st-field"><label for="si-code">Member code</label><input id="si-code" name="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CAKE-1234" required></div>' +
+      '<div class="st-msg" id="si-msg"></div>' +
+      '<button class="st-btn st-wide" type="submit"><span class="st-spinner"></span>Find my seat</button>' +
+      '<p class="st-fine" style="text-align:center">Lost your code? <button type="button" class="st-linkbtn" id="si-resend">Email it to me again</button> &middot; Not on the team yet? <a href="/team/#rsvp">RSVP here</a></p>' +
+      '</form></div>';
+    var f = $('#st-signin-form'), m = $('#si-msg');
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      hideMsg(m);
+      var email = f.email.value.trim().toLowerCase(), code = f.code.value.trim().toUpperCase();
+      if (!email || !code) { showMsg(m, 'Add your email and member code.'); return; }
+      var btn = $('button[type=submit]', f);
+      busy(btn, true);
+      api('me', { email: email, code: code }).then(function (res) {
+        busy(btn, false);
+        if (!res.ok) { showMsg(m, res.error); return; }
+        var cc = { email: email, code: code, firstName: res.member.firstName };
+        saveCreds(cc);
+        onReady(cc, res);
+      });
+    });
+    $('#si-resend').addEventListener('click', function () {
+      var email = f.email.value.trim();
+      if (!email) { showMsg(m, 'Type your email above first, then tap resend.'); f.email.focus(); return; }
+      api('resend', { email: email }).then(function (res) { showMsg(m, res.ok ? res.message : res.error, res.ok ? 'ok' : 'err'); });
+    });
+  }
+
+  function signedBar(c, total) {
+    return '<div class="st-signed"><span>Signed in as <strong>' + esc(c.firstName || c.email) + '</strong> &middot; ' + esc(c.code) + '</span>' +
+      '<span class="st-total" id="st-total">' + (total == null ? '' : '♥ ' + total) + '</span>' +
+      '<button type="button" class="st-linkbtn" data-signout>Not you?</button></div>';
+  }
+
+  /* ================= LOG HEARTS ================= */
+  function initLog() {
+    var root = $('#st-log');
+    if (!root) return;
+    var tasksP = apiGet('tasks');
+    signInFlow(root, function (c, meRes) {
+      root.innerHTML = signedBar(c) + '<div id="st-log-body"><div class="st-skel" style="height:8rem"></div></div>';
+      $('[data-signout]', root).addEventListener('click', signOut);
+      Promise.all([tasksP, meRes ? Promise.resolve(meRes) : api('me', { email: c.email, code: c.code })]).then(function (r) {
+        var tasks = r[0], me = r[1];
+        if (!me.ok) { store('lh_team', null); root.innerHTML = ''; showMsg(root.appendChild(Object.assign(document.createElement('div'), { className: 'st-msg' })), me.error); setTimeout(function () { location.reload(); }, 2500); return; }
+        if (!tasks.ok) { $('#st-log-body').innerHTML = '<p class="st-empty">We couldn\'t load the to-do list. Refresh to try again.</p>'; return; }
+        $('#st-total').textContent = '♥ ' + me.hearts;
+        var state = { c: c, tasks: tasks.tasks, me: me };
+        var want = null;
+        try { want = new URLSearchParams(location.search).get('task'); } catch (e) {}
+        var t = want && state.tasks.filter(function (x) { return x.id === want && x.active; })[0];
+        if (t) renderTaskForm(state, t); else renderPicker(state);
+      });
+    });
+  }
+
+  var SECTION_EMOJI = { 'Getting started': '🎀', 'Spreading the word': '📣', 'In-person shelves': '📚', 'Early readers': '📖', 'Launch': '💍' };
+
+  function renderPicker(state) {
+    var body = $('#st-log-body');
+    var groups = {}, order = [];
+    state.tasks.forEach(function (t) { if (!groups[t.section]) { groups[t.section] = []; order.push(t.section); } groups[t.section].push(t); });
+    var html = '<div class="st-picker">';
+    order.forEach(function (sec) {
+      var open = groups[sec].filter(function (t) { return t.active; });
+      var later = groups[sec].filter(function (t) { return !t.active; });
+      html += '<div class="st-pick-group"><h2><span aria-hidden="true">' + (SECTION_EMOJI[sec] || '♥') + '</span>' + esc(sec) + '</h2><div class="st-pick-grid">';
+      open.concat(later).forEach(function (t) {
+        var left = state.me.remaining[t.id];
+        var done = left === 0;
+        var meta = !t.active ? esc(t.opens || 'Opens later') :
+          done ? '<span class="st-left">✓ ' + (t.period === 'once' || t.period === 'total' ? 'Done!' : 'Maxed ' + periodWord(t.period)) + '</span>' :
+          esc(capText(t)) + (left != null && t.period !== 'once' ? ' &middot; <span class="st-left">' + left + ' left</span>' : '');
+        html += '<button type="button" class="st-pick' + (done ? ' st-done' : '') + '" data-task="' + esc(t.id) + '"' + (!t.active || done ? ' disabled' : '') + '>' +
+          '<span class="st-name">' + esc(t.label) + '</span><span class="st-pts">' + esc(ptsText(t)) + '</span><span class="st-meta">' + meta + '</span></button>';
+      });
+      html += '</div></div>';
+    });
+    html += '</div>';
+    body.innerHTML = html;
+    $all('.st-pick[data-task]', body).forEach(function (b) {
+      b.addEventListener('click', function () {
+        var t = state.tasks.filter(function (x) { return x.id === b.getAttribute('data-task'); })[0];
+        renderTaskForm(state, t);
+        window.scrollTo({ top: $('#st-log').offsetTop - 20, behavior: 'smooth' });
+      });
+    });
+  }
+  function periodWord(p) { return p === 'week' ? 'this week' : p === 'month' ? 'this month' : p === 'day' ? 'today' : ''; }
+
+  function renderTaskForm(state, t) {
+    var body = $('#st-log-body');
+    var left = state.me.remaining[t.id];
+    var needsLink = t.needs === 'link' || t.needs === 'link_or_screenshot' || t.needs === 'location_screenshot';
+    var needsShot = t.needs === 'screenshot' || t.needs === 'link_or_screenshot' || t.needs === 'location_screenshot';
+    var needsLoc = t.needs === 'location_screenshot';
+    var maxCount = left == null ? 99 : left;
+    var html = '<div class="st-sheet">' +
+      '<button type="button" class="st-linkbtn" id="st-back" style="padding-left:0;margin-bottom:.6rem">← Back to the to-do list</button>' +
+      '<div class="st-sheet-top"><h2>' + esc(t.label) + '</h2><span class="st-pts">' + esc(ptsText(t)) + '</span></div>' +
+      (t.help ? '<p class="st-help">' + esc(t.help) + '</p>' : '') +
+      '<form class="st-form" id="st-log-form" novalidate>';
+    if (t.unit === 'count') {
+      html += '<div class="st-field"><label for="lg-count">How many? <span class="st-hint">(' + esc(capText(t)) + (left != null ? ', ' + left + ' left' : '') + ')</span></label>' +
+        '<div class="st-stepper"><button type="button" data-step="-1" aria-label="One fewer">−</button><input id="lg-count" name="count" type="number" inputmode="numeric" min="1" max="' + maxCount + '" value="1"><button type="button" data-step="1" aria-label="One more">+</button></div></div>';
+    }
+    if (needsLoc) {
+      html += '<div class="st-field"><label for="lg-loc">Name of the place <span class="st-hint">(store, library or spot, plus the city)</span></label><input id="lg-loc" name="location" type="text" maxlength="120" placeholder="Example: Pages &amp; Co, Duluth"></div>';
+    }
+    if (needsShot) {
+      html += '<div class="st-field"><span class="st-legend">' + (t.needs === 'link_or_screenshot' ? 'Screenshot <span class="st-hint">(or add a link below)</span>' : 'Photo or screenshot') + '</span>' +
+        '<label class="st-drop" id="lg-drop"><input type="file" accept="image/*" id="lg-file"><span class="st-emoji" aria-hidden="true">📸</span><strong>Tap to add a picture</strong><small>We shrink it and remove location data before it uploads.</small></label>' +
+        '<div class="st-preview" id="lg-prev"><img alt="" id="lg-prev-img"><span id="lg-prev-txt"></span><button type="button" class="st-linkbtn" id="lg-clear">Remove</button></div></div>';
+    }
+    if (needsLink) {
+      html += '<div class="st-field"><label for="lg-link">Link' + (t.needs === 'link' ? '' : ' <span class="st-hint">(optional if you added a picture)</span>') + '</label><input id="lg-link" name="link" type="url" inputmode="url" placeholder="https://"></div>';
+    }
+    html += '<div class="st-field"><label for="lg-note">Anything we should know? <span class="st-hint">(optional)</span></label><textarea id="lg-note" name="note" maxlength="300"></textarea></div>' +
+      '<div class="st-msg" id="lg-msg"></div>' +
+      '<button class="st-btn st-wide" type="submit"><span class="st-spinner"></span>Add my hearts</button>' +
+      '<p class="st-fine" style="text-align:center">Most hearts appear right away. Lucy\'s team spot-checks posts and in-person claims.</p>' +
+      '</form></div>';
+    body.innerHTML = html;
+    $('#st-back').addEventListener('click', function () { renderPicker(state); });
+
+    var f = $('#st-log-form'), m = $('#lg-msg'), file = null;
+    $all('[data-step]', f).forEach(function (b) {
+      b.addEventListener('click', function () {
+        var inp = f.count, v = Math.max(1, Math.min(maxCount, (parseInt(inp.value, 10) || 1) + Number(b.getAttribute('data-step'))));
+        inp.value = v;
+      });
+    });
+    var fileInp = $('#lg-file');
+    if (fileInp) {
+      var drop = $('#lg-drop');
+      ['dragenter', 'dragover'].forEach(function (ev) { drop.addEventListener(ev, function () { drop.classList.add('st-over'); }); });
+      ['dragleave', 'drop'].forEach(function (ev) { drop.addEventListener(ev, function () { drop.classList.remove('st-over'); }); });
+      fileInp.addEventListener('change', function () {
+        var fl = fileInp.files && fileInp.files[0];
+        if (!fl) return;
+        hideMsg(m);
+        $('#lg-prev-txt').textContent = 'Getting it ready…';
+        $('#lg-prev').classList.add('st-show');
+        compressImage(fl).then(function (img) {
+          file = img;
+          $('#lg-prev-img').src = img.preview;
+          $('#lg-prev-txt').textContent = fl.name.length > 28 ? fl.name.slice(0, 25) + '…' : fl.name;
+        }, function (err) { file = null; $('#lg-prev').classList.remove('st-show'); showMsg(m, err.message); });
+      });
+      $('#lg-clear').addEventListener('click', function () { file = null; fileInp.value = ''; $('#lg-prev').classList.remove('st-show'); });
+    }
+
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      hideMsg(m);
+      var link = f.link ? f.link.value.trim() : '';
+      var loc = f.location ? f.location.value.trim() : '';
+      var count = f.count ? parseInt(f.count.value, 10) : 1;
+      if (t.unit === 'count' && (!count || count < 1)) { showMsg(m, 'How many did you do?'); return; }
+      if (needsLoc && !loc) { showMsg(m, 'Add the name of the place.'); f.location.focus(); return; }
+      if (t.needs === 'link' && !link) { showMsg(m, 'Paste the link to your post.'); f.link.focus(); return; }
+      if (t.needs === 'screenshot' && !file) { showMsg(m, 'Add a screenshot first.'); return; }
+      if ((t.needs === 'link_or_screenshot' || needsLoc) && !link && !file) { showMsg(m, 'Add a picture or a link.'); return; }
+      if (link && !/^https?:\/\//i.test(link)) link = 'https://' + link;
+      var btn = $('button[type=submit]', f);
+      busy(btn, true);
+      api('log', { email: state.c.email, code: state.c.code, taskId: t.id, count: count, link: link, location: loc, note: f.note.value.trim(),
+        file: file ? { mime: file.mime, data: file.data } : null }).then(function (res) {
+        busy(btn, false);
+        if (!res.ok) { showMsg(m, res.error); return; }
+        renderSuccess(state, t, res);
+      });
+    });
+  }
+
+  function renderSuccess(state, t, res) {
+    var body = $('#st-log-body');
+    $('#st-total').textContent = '♥ ' + res.total;
+    body.innerHTML = '<div class="st-sheet"><div class="st-yay" aria-live="polite">' +
+      '<span class="st-script" style="font-size:2.2rem">' + (res.status === 'Approved' ? 'Hearts added!' : 'Got it!') + '</span>' +
+      '<p class="st-big" id="st-plus">+' + res.hearts + '</p>' +
+      '<p>' + esc(res.status === 'Approved' ? 'You now have ' + hearts(res.total) + '.' : res.message) + '</p>' +
+      '<p class="st-fine">' + esc(t.label) + '</p>' +
+      '<div class="actions" style="justify-content:center;margin-top:1.3rem"><button type="button" class="st-btn" id="st-again">Log something else</button><a class="st-btn st-line" href="/team/hearts/">See my seat</a></div>' +
+      '</div></div>';
+    setTimeout(function () { burstFrom($('#st-plus')); }, 120);
+    $('#st-again').addEventListener('click', function () {
+      $('#st-log-body').innerHTML = '<div class="st-skel" style="height:8rem"></div>';
+      api('me', { email: state.c.email, code: state.c.code }).then(function (me) { if (me.ok) state.me = me; renderPicker(state); });
+    });
+  }
+
+  /* ================= HEARTS DASHBOARD ================= */
+  function initHearts() {
+    var root = $('#st-hearts');
+    if (!root) return;
+    var boardP = apiGet('board');
+    boardP.then(function (b) { renderBoard(b, null); });
+    signInFlow(root, function (c, meRes) {
+      root.innerHTML = signedBar(c) + '<div id="st-dash"><div class="st-skel" style="height:14rem"></div></div>';
+      $('[data-signout]', root).addEventListener('click', signOut);
+      (meRes ? Promise.resolve(meRes) : api('me', { email: c.email, code: c.code })).then(function (me) {
+        if (!me.ok) { store('lh_team', null); location.reload(); return; }
+        $('#st-total').textContent = '♥ ' + me.hearts;
+        renderDash(me);
+        boardP.then(function (b) { renderBoard(b, me); });
+      });
+    });
+  }
+
+  function tierClass(t) { return t === 'Guest' ? 'st-t-guest' : t === 'Head Table' ? 'st-t-head' : ''; }
+  function tierEmoji(t) { return t === 'Head Table' ? '👑' : t === 'Planning Committee' ? '📋' : t === 'Wedding Party' ? '💐' : '💌'; }
+
+  function progressFor(me) {
+    var h = me.hearts, th = me.thresholds;
+    if (me.tier === 'Guest') {
+      return { pct: Math.min(100, h / th.weddingParty * 100), text: (th.weddingParty - h) + ' more ' + (th.weddingParty - h === 1 ? 'heart' : 'hearts') + ' to join the Wedding Party (and unlock your early-copy spot, the bonus Nate chapter and a postcard from Lucy).' };
+    }
+    if (me.tier === 'Wedding Party') {
+      var cut = Math.max(th.weddingParty, th.planningCommitteeCut + 1);
+      return { pct: Math.min(100, h / cut * 100), text: 'You\'re in the Wedding Party! About ' + hearts(Math.max(1, cut - h)) + ' more would put you in the top ' + th.planningCommitteeSize + ' right now.' };
+    }
+    if (me.tier === 'Planning Committee') {
+      var hc = th.headTableCut + 1;
+      return { pct: Math.min(100, h / hc * 100), text: 'You\'re on the Planning Committee! About ' + hearts(Math.max(1, hc - h)) + ' more would seat you at the Head Table right now.' };
+    }
+    return { pct: 100, text: 'You\'re at the Head Table. Keep logging to hold your seat until launch!' };
+  }
+
+  function renderDash(me) {
+    var p = progressFor(me);
+    var hist = me.logs.length ? me.logs.map(function (l) {
+      var cls = l.status === 'Revoked' || l.status === 'Rejected' ? ' class="st-revoked"' : '';
+      return '<tr' + cls + '><td>' + esc(fmtDate(l.date)) + '</td><td>' + esc(l.task) + (l.count > 1 ? ' &times;' + l.count : '') +
+        (l.status !== 'Approved' ? '<span class="st-status">' + esc(l.status === 'Pending' ? 'checking' : l.status.toLowerCase()) + '</span>' : '') +
+        '</td><td class="st-h">+' + l.hearts + '</td></tr>';
+    }).join('') : '<tr><td colspan="3" class="st-empty">No hearts yet. Your first task is waiting!</td></tr>';
+    var shareText = 'I joined Lucy Hartfield\'s street team for her debut wedding rom-com. Come be my plus-one!';
+    $('#st-dash').innerHTML =
+      '<div class="st-dash"><div>' +
+      '<div class="st-seat"><p class="st-hi">Hi, ' + esc(me.member.firstName) + '!</p>' +
+      '<p class="st-count" id="st-count">0</p><span class="st-count-l">hearts</span><br>' +
+      '<span class="st-tierpill ' + tierClass(me.tier) + '"><span aria-hidden="true">' + tierEmoji(me.tier) + '</span>' + esc(me.tier) + '</span>' +
+      '<div class="st-progress"><div class="st-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(p.pct) + '"><span id="st-barfill"></span></div><p>' + esc(p.text) + '</p></div>' +
+      '<div class="st-stats"><div><strong>#' + me.rank + '</strong><span>of ' + me.members + '</span></div><div><strong>' + me.referrals.credited + '</strong><span>plus-ones</span></div><div><strong>' + me.pending + '</strong><span>checking</span></div></div>' +
+      '<div class="actions" style="justify-content:center;margin-top:1.3rem"><a class="st-btn" href="/team/log/">Log hearts</a></div></div>' +
+      '<div class="st-panel" style="margin-top:1.2rem"><h2>Your hearts</h2><table class="st-history"><thead><tr><th>Date</th><th>Task</th><th style="text-align:right">Hearts</th></tr></thead><tbody>' + hist + '</tbody></table></div>' +
+      '</div><div class="st-side-stack">' +
+      '<div class="st-panel"><h2>Bring a plus-one</h2><p>Share your link. You earn hearts when a friend RSVPs and logs their first task. Each person can only be brought once.</p>' +
+      '<div class="st-copy"><input readonly value="' + esc(me.member.refLink) + '" aria-label="Your plus-one link"><button type="button" class="st-btn st-small" id="st-copyref">Copy</button></div>' +
+      '<div class="st-share">' + (navigator.share ? '<button type="button" class="st-btn st-small st-line" id="st-shareref">Share</button>' : '') +
+      '<a class="st-btn st-small st-line" href="sms:?&body=' + encodeURIComponent(shareText + ' ' + me.member.refLink) + '">Text a friend</a></div>' +
+      (me.referrals.waiting ? '<p style="margin-top:.8rem">' + plural(me.referrals.waiting, 'friend') + ' joined with your link and ' + (me.referrals.waiting === 1 ? 'hasn\'t' : 'haven\'t') + ' logged a task yet. Give them a nudge!</p>' : '') +
+      '</div>' +
+      '<div class="st-panel"><h2>The heart board</h2><p>Top guests who chose to be listed.</p><div id="st-board-mine"></div></div>' +
+      '</div></div>';
+    $('#st-copyref').addEventListener('click', function (e) { copyText(me.member.refLink, e.currentTarget); });
+    var sh = $('#st-shareref');
+    if (sh) sh.addEventListener('click', function () { navigator.share({ title: 'Lucy Hartfield street team', text: shareText, url: me.member.refLink }).catch(function () {}); });
+    var pub = $('#st-board-public'); if (pub) pub.closest('section').hidden = true;
+    countUp($('#st-count'), me.hearts);
+    setTimeout(function () { $('#st-barfill').style.width = p.pct + '%'; }, 80);
+  }
+
+  function countUp(el, to) {
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || to < 3) { el.textContent = to; return; }
+    var start = null, dur = 900;
+    function step(ts) { if (!start) start = ts; var k = Math.min(1, (ts - start) / dur); el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); }
+    requestAnimationFrame(step);
+  }
+  function fmtDate(d) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || '');
+    if (!m) return d;
+    return ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][Number(m[2]) - 1] + ' ' + Number(m[3]);
+  }
+
+  function renderBoard(b, me) {
+    var target = $('#st-board-mine') || $('#st-board-public');
+    if (!target) return;
+    if (!b || !b.ok) { target.innerHTML = '<p class="st-empty">The heart board opens with the street team.</p>'; return; }
+    if (!b.board.length) { target.innerHTML = '<p class="st-empty">No one is on the board yet. The first hearts could be yours!</p>'; return; }
+    var html = '<ol class="st-board">';
+    var cut = false;
+    b.board.forEach(function (row, i) {
+      if (!cut && i > 0 && row.rank > 5) { cut = true; html += '<li class="st-board-cut">Head Table above &middot; Planning Committee below</li>'; }
+      var mine = me && me.rank === row.rank;
+      html += '<li class="' + (row.rank <= 5 ? 'st-top' : '') + (mine ? ' st-me' : '') + '"><span class="st-rk">' + row.rank + '</span><span class="st-bn">' + esc(row.name) + (mine ? ' (you)' : '') + '</span><span class="st-bh">♥ ' + row.hearts + '</span></li>';
+    });
+    html += '</ol><p class="st-fine" style="margin-top:.7rem">' + plural(b.members, 'guest') + ' on the team. Ties go to whoever joined first.</p>';
+    target.innerHTML = html;
+  }
+
+  /* ---------- boot ---------- */
+  document.addEventListener('DOMContentLoaded', function () {
+    $all('[data-team-handle]').forEach(function (el) { el.textContent = '@' + TEAM_HANDLE; if (el.tagName === 'A') el.href = 'https://www.instagram.com/' + TEAM_HANDLE; });
+    var page = document.body.getAttribute('data-st');
+    if (page === 'landing') initLanding();
+    if (page === 'log') initLog();
+    if (page === 'hearts') initHearts();
+  });
+})();
