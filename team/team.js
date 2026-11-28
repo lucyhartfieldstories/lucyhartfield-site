@@ -459,10 +459,10 @@
       status: inWP ? 'Unlocked' : hearts(wp - h) + ' to go' });
     var pcHold = inWP && r <= th.planningCommitteeSize;
     steps.push({ cls: stepState(pcHold), name: 'Planning Committee', perks: 'Top ' + th.planningCommitteeSize + ': a gift box, and your name in the book at Save the Date',
-      status: pcHold ? 'Holding seat #' + r : 'About ' + hearts(gap(th.planningCommitteeCut, th.planningCommitteeSize)) + (r > th.planningCommitteeSize ? ' (' + plural(r - th.planningCommitteeSize, 'spot') + ') away' : ' away') });
+      status: pcHold ? 'Holding seat #' + r : (r <= th.planningCommitteeSize ? 'Top ' + th.planningCommitteeSize + ' now, ' + hearts(wp - h) + ' to qualify' : 'About ' + hearts(gap(th.planningCommitteeCut, th.planningCommitteeSize)) + (r > th.planningCommitteeSize ? ' (' + plural(r - th.planningCommitteeSize, 'spot') + ') away' : ' away')) });
     var htHold = inWP && r <= th.headTableSize;
     steps.push({ cls: stepState(htHold), name: 'Head Table', perks: 'Top ' + th.headTableSize + ': the big box, a giveaway on your account, prize picks and your own page in the book',
-      status: htHold ? 'Holding seat #' + r : 'About ' + hearts(gap(th.headTableCut, th.headTableSize)) + (r > th.headTableSize ? ' (' + plural(r - th.headTableSize, 'spot') + ') away' : ' away') });
+      status: htHold ? 'Holding seat #' + r : (r <= th.headTableSize ? 'Top ' + th.headTableSize + ' now, ' + hearts(wp - h) + ' to qualify' : 'About ' + hearts(gap(th.headTableCut, th.headTableSize)) + (r > th.headTableSize ? ' (' + plural(r - th.headTableSize, 'spot') + ') away' : ' away')) });
     // mark the first locked step as "next"
     for (var i = 0; i < steps.length; i++) { if (steps[i].cls === 'st-lock') { steps[i].cls = 'st-next'; break; } }
     return '<div class="st-panel st-ladder-panel"><h2>Your unlocks</h2><p>Seats above Wedding Party are based on rank right now and lock in at the end.</p><ol class="st-ladder">' +
@@ -529,7 +529,7 @@
     var html = '<ol class="st-board">';
     var cut = false;
     b.board.forEach(function (row, i) {
-      if (!cut && i > 0 && row.rank > 5) { cut = true; html += '<li class="st-board-cut">Head Table above &middot; Planning Committee below</li>'; }
+      if (!cut && i > 0 && row.rank > 5) { cut = true; html += '<li class="st-board-cut">Top 5 above &middot; Top 25 below</li>'; }
       var mine = me && me.rank === row.rank;
       html += '<li class="' + (row.rank <= 5 ? 'st-top' : '') + (mine ? ' st-me' : '') + '"><span class="st-rk">' + row.rank + '</span><span class="st-bn">' + esc(row.name) + (mine ? ' (you)' : '') + '</span><span class="st-bh">♥ ' + row.hearts + '</span></li>';
     });
