@@ -79,7 +79,7 @@
   (function () {
     try {
       var ref = new URLSearchParams(location.search).get('ref');
-      if (ref && /^[A-Za-z]+-\d{4}$/.test(ref)) store('lh_team_ref', ref.toUpperCase());
+      if (ref && /^[A-Za-z]{2,10}-\d{4}$/.test(ref)) store('lh_team_ref', ref.toUpperCase());
     } catch (e) {}
   })();
 
@@ -188,9 +188,10 @@
     var card = $('#st-rsvp-card');
     card.innerHTML =
       '<div class="st-placecard" aria-live="polite">' +
-      '<span class="st-script">Your seat is saved!</span>' +
+      '<span class="st-script">You\'re on the guest list!</span>' +
       '<p style="margin:.6rem 0 0">Welcome to the wedding party, ' + esc(res.firstName) + '. Here\'s your member code. We emailed it to you too.</p>' +
       '<div class="st-code" id="st-newcode">' + esc(res.code) + '</div>' +
+      '<p class="st-fine">Your code is a little easter egg from the book. You\'ll know it when you read it!</p>' +
       '<p class="st-fine">You just earned your first ' + hearts(res.hearts || 0) + ' for RSVPing.</p>' +
       '<p style="margin:1.3rem 0 .2rem;font-weight:700">Bring a plus-one</p>' +
       '<p class="st-fine">Share your link. When a friend joins and logs their first task, you earn hearts.</p>' +
@@ -209,10 +210,10 @@
     container.innerHTML =
       '<div class="st-signin st-sheet">' +
       '<div class="st-sheet-top"><h2>Find your seat</h2></div>' +
-      '<p class="st-help">Use the email you RSVP\'d with and the member code from your welcome email (it looks like <strong>CAKE-1234</strong>).</p>' +
+      '<p class="st-help">Use the email you RSVP\'d with and the member code from your welcome email (it looks like <strong>TANK-1234</strong>).</p>' +
       '<form class="st-form" id="st-signin-form" novalidate>' +
       '<div class="st-field"><label for="si-email">Email</label><input id="si-email" name="email" type="email" autocomplete="email" required></div>' +
-      '<div class="st-field"><label for="si-code">Member code</label><input id="si-code" name="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CAKE-1234" required></div>' +
+      '<div class="st-field"><label for="si-code">Member code</label><input id="si-code" name="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="TANK-1234" required></div>' +
       '<div class="st-msg" id="si-msg"></div>' +
       '<button class="st-btn st-wide" type="submit"><span class="st-spinner"></span>Find my seat</button>' +
       '<p class="st-fine" style="text-align:center">Lost your code? <button type="button" class="st-linkbtn" id="si-resend">Email it to me again</button> &middot; Not on the team yet? <a href="/team/#rsvp">RSVP here</a></p>' +
@@ -428,7 +429,7 @@
   function progressFor(me) {
     var h = me.hearts, th = me.thresholds;
     if (me.tier === 'Guest') {
-      return { pct: Math.min(100, h / th.weddingParty * 100), text: (th.weddingParty - h) + ' more ' + (th.weddingParty - h === 1 ? 'heart' : 'hearts') + ' to join the Wedding Party (and unlock your early-copy spot, the bonus Nate chapter and a postcard from Lucy).' };
+      return { pct: Math.min(100, h / th.weddingParty * 100), text: (th.weddingParty - h) + ' more ' + (th.weddingParty - h === 1 ? 'heart' : 'hearts') + ' to join the Wedding Party (and unlock first pick for early copies and a postcard from Lucy).' };
     }
     if (me.tier === 'Wedding Party') {
       var cut = Math.max(th.weddingParty, th.planningCommitteeCut + 1);
