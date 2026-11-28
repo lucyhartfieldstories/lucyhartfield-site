@@ -504,6 +504,24 @@
       }).join('') + '</ol></div>';
   }
 
+
+  function milestoneHtml(ref) {
+    var list = ref.milestones || [];
+    if (!list.length) return '';
+    var next = null;
+    for (var i = 0; i < list.length; i++) { if (!list[i].reached) { next = list[i]; break; } }
+    var prev = 0;
+    for (var j = 0; j < list.length; j++) { if (list[j].reached) prev = list[j].count; }
+    var pct = next ? Math.max(4, (ref.credited - prev) / (next.count - prev) * 100) : 100;
+    var head = next ? '<p class="st-ms-next"><strong>' + plural(next.count - ref.credited, 'more plus-one') + '</strong> to <strong>' + esc(next.name) + '</strong> (+' + next.hearts + ' bonus hearts)</p>'
+      : '<p class="st-ms-next"><strong>You booked the whole venue.</strong> Every milestone unlocked!</p>';
+    return '<div class="st-ms-mini">' + head +
+      '<div class="st-bar" style="height:.6rem;background:#fff;border:1px solid var(--st-line);border-radius:999px;overflow:hidden"><span style="display:block;height:100%;width:' + pct + '%;background:linear-gradient(90deg,var(--st-rose),var(--berry))"></span></div>' +
+      '<ul class="st-ms-chips">' + list.map(function (m) {
+        return '<li class="' + (m.reached ? 'st-got' : '') + '" title="' + esc(m.name) + ': +' + m.hearts + ' hearts">' + (m.reached ? '✓ ' : '') + m.count + '</li>';
+      }).join('') + '</ul><p class="st-fine">' + plural(ref.credited, 'plus-one') + ' so far &middot; ' + (ref.perPlusOne || 3) + ' hearts each &middot; <a href="/team/#plus-ones">See milestones</a></p></div>';
+  }
+
   function renderDash(me) {
     var p = progressFor(me);
     var hist = me.logs.length ? me.logs.map(function (l) {
@@ -532,6 +550,7 @@
       '<div class="st-copy"><input readonly value="' + esc(me.member.refLink) + '" aria-label="Your plus-one link"><button type="button" class="st-btn st-small" id="st-copyref">Copy</button></div>' +
       '<div class="st-share">' + (navigator.share ? '<button type="button" class="st-btn st-small st-line" id="st-shareref">Share</button>' : '') +
       '<a class="st-btn st-small st-line" href="sms:?&body=' + encodeURIComponent(shareText + ' ' + me.member.refLink) + '">Text a friend</a></div>' +
+      milestoneHtml(me.referrals) +
       (me.referrals.waiting ? '<p style="margin-top:.8rem">' + plural(me.referrals.waiting, 'friend') + ' joined with your link and ' + (me.referrals.waiting === 1 ? 'hasn\'t' : 'haven\'t') + ' logged a task yet. Give them a nudge!</p>' : '') +
       '</div>' +
       '<div class="st-panel"><h2>The heart board</h2><p>Top guests who chose to be listed.</p><div id="st-board-mine"></div></div>' +

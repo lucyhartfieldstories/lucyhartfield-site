@@ -486,3 +486,25 @@
 .st-race-clock.st-urgent { background: var(--st-gold) !important; color: #fff !important; }
 @media (max-width: 560px) { .st-clocks { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .st-clock.st-urgent strong { animation: none; } }
+
+/* Plus-one milestones */
+.st-plus-sec { background: var(--st-cream); border-block: 1px solid var(--st-gold-soft); }
+.st-milestones { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: .8rem; }
+.st-milestones li { background: #fff; border: 1px solid var(--st-line); border-radius: 18px; padding: 1.1rem .8rem 1rem; text-align: center; display: flex; flex-direction: column; align-items: center; gap: .15rem; position: relative; }
+.st-milestones li:last-child { background: var(--berry-deep); border-color: var(--berry-deep); color: var(--paper); }
+.st-milestones li:last-child strong, .st-milestones li:last-child .st-ms-n { color: var(--paper); }
+.st-milestones li:last-child .st-ms-l, .st-milestones li:last-child .st-ms-t { color: #F2C9D3; }
+.st-milestones li:last-child .st-ms-b { background: var(--st-gold); color: #fff; }
+.st-ms-emoji { font-size: 1.5rem; line-height: 1; margin-bottom: .3rem; }
+.st-ms-n { font-family: var(--display); font-size: 2.3rem; line-height: 1; color: var(--berry-deep); }
+.st-ms-l { font: 700 .7rem/1.2 var(--body); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft); }
+.st-milestones strong { font-size: .98rem; margin-top: .45rem; line-height: 1.25; }
+.st-ms-b { font-size: .8rem; font-weight: 700; color: var(--berry-deep); background: var(--blush); border-radius: 999px; padding: .3rem .6rem; margin-top: .35rem; }
+.st-ms-t { font-size: .78rem; color: var(--ink-soft); margin-top: .25rem; }
+.st-ms-mini { margin-top: 1rem; padding-top: 1rem; border-top: 1px dashed var(--st-line); }
+.st-ms-next { font-size: .95rem !important; color: var(--ink) !important; margin: 0 0 .55rem !important; }
+.st-ms-chips { list-style: none; display: flex; flex-wrap: wrap; gap: .35rem; margin: .7rem 0 .5rem; padding: 0; }
+.st-ms-chips li { font: 700 .8rem/1 var(--body); padding: .4rem .6rem; border-radius: 999px; background: #F3ECEE; color: var(--ink-soft); }
+.st-ms-chips li.st-got { background: var(--berry); color: var(--paper); }
+@media (max-width: 980px) { .st-milestones { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 480px) { .st-milestones { grid-template-columns: repeat(2, 1fr); } }
