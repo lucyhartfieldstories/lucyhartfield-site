@@ -442,6 +442,36 @@
     return { pct: 100, text: 'You\'re at the Head Table. Keep logging to hold your seat until launch!' };
   }
 
+
+  /* Unlock ladder: what you have, and how far each next step is (hearts and spots). */
+  function ladderHtml(me) {
+    var h = me.hearts, r = me.rank, th = me.thresholds, wp = th.weddingParty;
+    var inWP = h >= wp;
+    function gap(cutHearts, size) {
+      // hearts needed to pass whoever holds the last seat right now (and reach the Wedding Party floor)
+      var needCut = me.members >= size ? cutHearts + 1 - h : 0;
+      return Math.max(wp - h, needCut, 1);
+    }
+    function stepState(unlocked) { return unlocked ? 'st-done' : 'st-lock'; }
+    var steps = [];
+    steps.push({ cls: 'st-done', name: 'Guest', perks: 'Team account, sneak peeks, bouquet toss entries', status: 'Unlocked' });
+    steps.push({ cls: stepState(inWP), name: 'Wedding Party', perks: 'First pick for early copies and a postcard from Lucy',
+      status: inWP ? 'Unlocked' : hearts(wp - h) + ' to go' });
+    var pcHold = inWP && r <= th.planningCommitteeSize;
+    steps.push({ cls: stepState(pcHold), name: 'Planning Committee', perks: 'Top ' + th.planningCommitteeSize + ': a gift box, and your name in the book at Save the Date',
+      status: pcHold ? 'Holding seat #' + r : 'About ' + hearts(gap(th.planningCommitteeCut, th.planningCommitteeSize)) + (r > th.planningCommitteeSize ? ' (' + plural(r - th.planningCommitteeSize, 'spot') + ') away' : ' away') });
+    var htHold = inWP && r <= th.headTableSize;
+    steps.push({ cls: stepState(htHold), name: 'Head Table', perks: 'Top ' + th.headTableSize + ': the big box, a giveaway on your account, prize picks and your own page in the book',
+      status: htHold ? 'Holding seat #' + r : 'About ' + hearts(gap(th.headTableCut, th.headTableSize)) + (r > th.headTableSize ? ' (' + plural(r - th.headTableSize, 'spot') + ') away' : ' away') });
+    // mark the first locked step as "next"
+    for (var i = 0; i < steps.length; i++) { if (steps[i].cls === 'st-lock') { steps[i].cls = 'st-next'; break; } }
+    return '<div class="st-panel st-ladder-panel"><h2>Your unlocks</h2><p>Seats above Wedding Party are based on rank right now and lock in at the end.</p><ol class="st-ladder">' +
+      steps.map(function (s) {
+        return '<li class="' + s.cls + '"><span class="st-dot" aria-hidden="true">' + (s.cls === 'st-done' ? '✓' : s.cls === 'st-next' ? '♥' : '🔒') + '</span>' +
+          '<div><strong>' + esc(s.name) + '</strong><span class="st-perk">' + esc(s.perks) + '</span></div><span class="st-stat">' + esc(s.status) + '</span></li>';
+      }).join('') + '</ol></div>';
+  }
+
   function renderDash(me) {
     var p = progressFor(me);
     var hist = me.logs.length ? me.logs.map(function (l) {
@@ -459,6 +489,7 @@
       '<div class="st-progress"><div class="st-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(p.pct) + '"><span id="st-barfill"></span></div><p>' + esc(p.text) + '</p></div>' +
       '<div class="st-stats"><div><strong>#' + me.rank + '</strong><span>of ' + me.members + '</span></div><div><strong>' + me.referrals.credited + '</strong><span>plus-ones</span></div><div><strong>' + me.pending + '</strong><span>checking</span></div></div>' +
       '<div class="actions" style="justify-content:center;margin-top:1.3rem"><a class="st-btn" href="/team/log/">Log hearts</a></div></div>' +
+      '<div style="margin-top:1.2rem">' + ladderHtml(me) + '</div>' +
       '<div class="st-panel" style="margin-top:1.2rem"><h2>Your hearts</h2><table class="st-history"><thead><tr><th>Date</th><th>Task</th><th style="text-align:right">Hearts</th></tr></thead><tbody>' + hist + '</tbody></table></div>' +
       '</div><div class="st-side-stack">' +
       '<div class="st-panel"><h2>Bring a plus-one</h2><p>Share your link. You earn hearts when a friend RSVPs and logs their first task. Each person can only be brought once.</p>' +

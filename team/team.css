@@ -450,3 +450,18 @@
 @media (max-width: 820px) { .st-races { grid-template-columns: 1fr; row-gap: 2rem; } }
 @media (max-width: 560px) { .st-road { grid-template-columns: 1fr 1fr; } }
 .st-rsvp-grid > *, .st-hero-grid > *, .st-toss > *, .st-gifts > * { min-width: 0; }
+
+/* Unlock ladder */
+.st-ladder { list-style: none; margin: .6rem 0 0; padding: 0; position: relative; }
+.st-ladder::before { content: ""; position: absolute; left: 1.05rem; top: 1rem; bottom: 1rem; width: 2px; background: var(--st-line); }
+.st-ladder li { position: relative; display: grid; grid-template-columns: 2.2rem 1fr auto; gap: .2rem .8rem; align-items: center; padding: .7rem 0; }
+.st-ladder .st-dot { width: 2.2rem; height: 2.2rem; border-radius: 50%; display: grid; place-items: center; font-size: .95rem; font-weight: 700; position: relative; z-index: 1; background: #F3ECEE; color: var(--ink-soft); border: 2px solid #fff; }
+.st-ladder li.st-done .st-dot { background: var(--berry); color: var(--paper); }
+.st-ladder li.st-next .st-dot { background: #fff; color: var(--berry); border-color: var(--st-gold); box-shadow: 0 0 0 4px var(--st-cream); }
+.st-ladder strong { display: block; font-size: 1rem; }
+.st-ladder .st-perk { display: block; font-size: .86rem; color: var(--ink-soft); line-height: 1.4; }
+.st-ladder .st-stat { font-size: .82rem; font-weight: 700; text-align: right; white-space: nowrap; color: var(--ink-soft); }
+.st-ladder li.st-done .st-stat { color: #3E7C5A; }
+.st-ladder li.st-next .st-stat { color: var(--berry); }
+.st-ladder li.st-lock { opacity: .7; }
+@media (max-width: 480px) { .st-ladder li { grid-template-columns: 2.2rem 1fr; } .st-ladder .st-stat { grid-column: 2; text-align: left; } }
