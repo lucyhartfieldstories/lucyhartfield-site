@@ -134,7 +134,7 @@
     if (t.period === 'total') return t.max ? 'Up to ' + t.max + ' total' : 'No limit';
     return each;
   }
-  function ptsText(t) { return t.unit === 'count' ? t.hearts + ' each' : '+' + t.hearts; }
+  function ptsText(t) { return t.unit === 'count' ? t.hearts + (t.id === 'volunteer_hours' ? ' an hour' : ' each') : '+' + t.hearts; }
 
 
   /* ---------- countdowns (dates live on the sheet's Settings tab) ---------- */
@@ -167,11 +167,48 @@
     return dl && !dl.saveTheDate ? 'saveTheDate' : 'saveYourSeat';
   }
 
+
+  /* ---------- giving week (team-wide donation meter) ---------- */
+  function renderGiving(g) {
+    if (!g) return;
+    var pct = Math.min(100, g.raised / g.cap * 100);
+    var need = 100 - (g.hearts % 100);
+    var line = g.state === 'soon' ? 'Starts ' + fmtStamp(g.start) + '. For every 100 hearts the whole team earns that week, I\'ll donate $' + g.rate + ' to ' + g.charity + ', up to $' + g.cap + '.'
+      : g.state === 'live' ? 'For every 100 hearts the whole team earns this week, I\'m donating $' + g.rate + ' to ' + g.charity + ', up to $' + g.cap + '. Every task you log counts.'
+      : 'Thank you! Together we raised $' + g.raised + ' for ' + g.charity + '.';
+    var sub = g.state === 'live' ? (g.raised >= g.cap ? 'We hit the cap! Thank you!' : g.hearts + ' team hearts so far &middot; ' + need + ' more for the next $' + g.rate + ' &middot; ends ' + fmtStamp(g.end))
+      : g.state === 'soon' ? 'Get ready!' : g.hearts + ' team hearts';
+    var sec = $('#giving');
+    if (sec) {
+      sec.hidden = false;
+      $('#st-give-p').textContent = line;
+      $('#st-give-raised').textContent = '$' + g.raised;
+      $('#st-give-cap').textContent = ' of $' + g.cap;
+      $('#st-give-sub').innerHTML = sub;
+      setTimeout(function () { $('#st-give-fill').style.width = pct + '%'; }, 100);
+    }
+    var slot = $('#st-give-panel');
+    if (slot) {
+      slot.hidden = false;
+      slot.innerHTML = '<h2>💝 Giving week</h2><p>' + esc(line) + '</p><p class="st-give-big" style="text-align:left"><span>$' + g.raised + '</span><small> of $' + g.cap + '</small></p>' +
+        '<div class="st-bar"><span style="width:' + pct + '%"></span></div><p class="st-fine" style="margin-top:.5rem">' + sub + '</p>';
+    }
+  }
+  function fmtStamp(ms) {
+    var d = new Date(ms);
+    return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'America/Chicago' });
+  }
+
   /* ================= LANDING ================= */
   function initLanding() {
     var form = $('#st-rsvp-form');
     if (!form) return;
-    apiGet('tasks').then(function (t) { if (t && t.ok) fillCountdowns(t.deadlines); });
+    apiGet('tasks').then(function (t) {
+      if (!t || !t.ok) return;
+      fillCountdowns(t.deadlines);
+      renderGiving(t.giving);
+      t.tasks.forEach(function (x) { if (x.kind) $all('[data-challenge="' + x.kind + '"]').forEach(function (el) { el.textContent = 'Right now: ' + x.label; }); });
+    });
     var msg = $('#st-rsvp-msg');
     var saved = creds();
     if (saved && saved.code) {
@@ -301,7 +338,15 @@
     });
   }
 
-  var SECTION_EMOJI = { 'Getting started': '🎀', 'Spreading the word': '📣', 'In-person shelves': '📚', 'Early readers': '📖', 'Launch': '💍' };
+  var SECTION_EMOJI = { 'Challenges': '🥂', 'Getting started': '🎀', 'Spreading the word': '📣', 'In-person shelves': '📚', 'Something good': '🌷', 'Early readers': '📖', 'Launch': '💍' };
+
+
+  function challengeMeta(t, done) {
+    var tl = timeLeft(t.endsAt);
+    var kind = t.kind === 'daily' ? 'Daily' : 'Weekly';
+    var when = tl.state === 'closed' ? 'refresh for a new one' : 'new one in ' + tl.text.replace(' left', '');
+    return '<span class="st-chal-tag">' + kind + '</span> ' + (done ? '<span class="st-left">✓ Done! </span>' : '') + esc(when.charAt(0).toUpperCase() + when.slice(1));
+  }
 
   function renderPicker(state) {
     var body = $('#st-log-body');
@@ -311,14 +356,15 @@
     order.forEach(function (sec) {
       var open = groups[sec].filter(function (t) { return t.active; });
       var later = groups[sec].filter(function (t) { return !t.active; });
-      html += '<div class="st-pick-group"><h2><span aria-hidden="true">' + (SECTION_EMOJI[sec] || '♥') + '</span>' + esc(sec) + '</h2><div class="st-pick-grid">';
+      var secTitle = sec === 'Challenges' ? 'Today\'s challenges' : sec;
+      html += '<div class="st-pick-group' + (sec === 'Challenges' ? ' st-chal-group' : '') + '"><h2><span aria-hidden="true">' + (SECTION_EMOJI[sec] || '♥') + '</span>' + esc(secTitle) + '</h2><div class="st-pick-grid">';
       open.concat(later).forEach(function (t) {
         var left = state.me.remaining[t.id];
         var done = left === 0;
-        var meta = !t.active ? esc(t.opens || 'Opens later') :
+        var meta = t.kind ? challengeMeta(t, done) : !t.active ? esc(t.opens || 'Opens later') :
           done ? '<span class="st-left">✓ ' + (t.period === 'once' || t.period === 'total' ? 'Done!' : 'Maxed ' + periodWord(t.period)) + '</span>' :
           esc(capText(t)) + (left != null && t.period !== 'once' ? ' &middot; <span class="st-left">' + left + ' left</span>' : '');
-        html += '<button type="button" class="st-pick' + (done ? ' st-done' : '') + '" data-task="' + esc(t.id) + '"' + (!t.active || done ? ' disabled' : '') + '>' +
+        html += '<button type="button" class="st-pick' + (done ? ' st-done' : '') + (t.kind ? ' st-chal' : '') + '" data-task="' + esc(t.id) + '"' + (!t.active || done ? ' disabled' : '') + '>' +
           '<span class="st-name">' + esc(t.label) + '</span><span class="st-pts">' + esc(ptsText(t)) + '</span><span class="st-meta">' + meta + '</span></button>';
       });
       html += '</div></div>';
@@ -348,7 +394,7 @@
       (t.help ? '<p class="st-help">' + esc(t.help) + '</p>' : '') +
       '<form class="st-form" id="st-log-form" novalidate>';
     if (t.unit === 'count') {
-      html += '<div class="st-field"><label for="lg-count">How many? <span class="st-hint">(' + esc(capText(t)) + (left != null ? ', ' + left + ' left' : '') + ')</span></label>' +
+      html += '<div class="st-field"><label for="lg-count">' + (t.id === 'volunteer_hours' ? 'How many hours?' : 'How many?') + ' <span class="st-hint">(' + esc(capText(t)) + (left != null ? ', ' + left + ' left' : '') + ')</span></label>' +
         '<div class="st-stepper"><button type="button" data-step="-1" aria-label="One fewer">−</button><input id="lg-count" name="count" type="number" inputmode="numeric" min="1" max="' + maxCount + '" value="1"><button type="button" data-step="1" aria-label="One more">+</button></div></div>';
     }
     if (needsLoc) {
@@ -442,6 +488,7 @@
     var root = $('#st-hearts');
     if (!root) return;
     var boardP = apiGet('board');
+    var tasksP = apiGet('tasks');
     boardP.then(function (b) { renderBoard(b, null); });
     signInFlow(root, function (c, meRes) {
       root.innerHTML = signedBar(c) + '<div id="st-dash"><div class="st-skel" style="height:14rem"></div></div>';
@@ -451,8 +498,22 @@
         $('#st-total').textContent = '♥ ' + me.hearts;
         renderDash(me);
         boardP.then(function (b) { renderBoard(b, me); });
+        tasksP.then(function (t) { renderChallengePanel(t, me); if (t && t.ok) renderGiving(t.giving); });
       });
     });
+  }
+
+
+  function renderChallengePanel(t, me) {
+    var slot = $('#st-chal-panel');
+    if (!slot || !t || !t.ok) return;
+    var ch = t.tasks.filter(function (x) { return x.kind; });
+    if (!ch.length) { slot.remove(); return; }
+    slot.innerHTML = '<h2>🥂 Today\'s challenges</h2>' + ch.map(function (x) {
+      var done = me.remaining[x.id] === 0;
+      return '<a class="st-chal-row' + (done ? ' st-done' : '') + '" href="/team/log/?task=' + esc(x.id) + '"><span><span class="st-chal-tag">' + (x.kind === 'daily' ? 'Daily' : 'Weekly') + '</span> ' + esc(x.label) +
+        '<small>' + (done ? '✓ Done! ' : '') + 'New one in ' + esc(timeLeft(x.endsAt).text.replace(' left', '')) + '</small></span><b>+' + x.hearts + '</b></a>';
+    }).join('');
   }
 
   function tierClass(t) { return t === 'Guest' ? 'st-t-guest' : t === 'Head Table' ? 'st-t-head' : ''; }
@@ -546,6 +607,8 @@
       '<div style="margin-top:1.2rem">' + ladderHtml(me) + '</div>' +
       '<div class="st-panel" style="margin-top:1.2rem"><h2>Your hearts</h2><table class="st-history"><thead><tr><th>Date</th><th>Task</th><th style="text-align:right">Hearts</th></tr></thead><tbody>' + hist + '</tbody></table></div>' +
       '</div><div class="st-side-stack">' +
+      '<div class="st-panel st-give-panel" id="st-give-panel" hidden></div>' +
+      '<div class="st-panel" id="st-chal-panel"><h2>🥂 Today\'s challenges</h2><div class="st-skel"></div></div>' +
       '<div class="st-panel"><h2>Bring a plus-one</h2><p>Share your link. You earn hearts when a friend RSVPs and logs their first task. Each person can only be brought once.</p>' +
       '<div class="st-copy"><input readonly value="' + esc(me.member.refLink) + '" aria-label="Your plus-one link"><button type="button" class="st-btn st-small" id="st-copyref">Copy</button></div>' +
       '<div class="st-share">' + (navigator.share ? '<button type="button" class="st-btn st-small st-line" id="st-shareref">Share</button>' : '') +

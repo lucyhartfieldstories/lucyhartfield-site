@@ -508,3 +508,32 @@
 .st-ms-chips li.st-got { background: var(--berry); color: var(--paper); }
 @media (max-width: 980px) { .st-milestones { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 480px) { .st-milestones { grid-template-columns: repeat(2, 1fr); } }
+
+/* Challenges */
+.st-chal-group .st-pick-grid { grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); }
+.st-pick.st-chal { background: linear-gradient(160deg, #fff, var(--st-cream)); border-color: var(--st-gold); }
+.st-pick.st-chal.st-done { background: #FBF6F7; border-color: var(--st-line); }
+.st-chal-tag { display: inline-block; font: 700 .68rem/1 var(--body); letter-spacing: .08em; text-transform: uppercase; background: var(--st-gold); color: #fff; border-radius: 999px; padding: .28rem .5rem; vertical-align: .1em; }
+.st-chal-row { display: flex; gap: .8rem; align-items: center; justify-content: space-between; text-decoration: none; color: var(--ink); padding: .7rem 0; border-bottom: 1px dashed var(--st-line); font-size: .95rem; line-height: 1.35; }
+.st-chal-row:last-child { border-bottom: 0; }
+.st-chal-row small { display: block; color: var(--ink-soft); font-size: .8rem; margin-top: .2rem; }
+.st-chal-row b { font-family: var(--display); font-weight: 400; color: var(--berry); font-size: 1.3rem; white-space: nowrap; }
+.st-chal-row:hover b { text-decoration: underline; }
+.st-chal-row.st-done { opacity: .6; }
+.st-live { display: block; font-size: .88rem; color: var(--berry); font-style: italic; margin-top: .15rem; }
+
+/* Giving week */
+.st-giving-sec { background: var(--vine); color: #fff; }
+.st-giving { display: grid; grid-template-columns: 1.2fr .8fr; gap: 2rem 3rem; align-items: center; }
+.st-giving h2, .st-giving .st-kicker { color: #fff; }
+.st-giving p { color: #EEF3F8; }
+.st-give-meter { background: rgba(255,255,255,.12); border-radius: 20px; padding: 1.4rem; }
+.st-give-big { font-family: var(--display); font-size: 3rem; line-height: 1; margin: 0 0 .8rem; color: #fff; }
+.st-give-big small { font-family: var(--body); font-size: 1rem; opacity: .85; }
+.st-giving .st-bar, .st-give-panel .st-bar { height: .9rem; background: rgba(255,255,255,.25); border-radius: 999px; overflow: hidden; }
+.st-giving .st-bar span, .st-give-panel .st-bar span { display: block; height: 100%; width: 0; background: #fff; border-radius: 999px; transition: width 1s ease; }
+.st-giving .st-fine { color: #EEF3F8; margin-top: .6rem; }
+.st-give-panel { background: var(--vine); border-color: var(--vine); }
+.st-give-panel h2, .st-give-panel p, .st-give-panel .st-give-big { color: #fff !important; }
+.st-give-panel .st-give-big { font-size: 2.2rem; margin: .3rem 0 .6rem; }
+@media (max-width: 820px) { .st-giving { grid-template-columns: 1fr; } }

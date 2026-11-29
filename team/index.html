@@ -28,8 +28,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gloock&family=Karla:ital,wght@0,400;0,500;0,700;1,400&family=Parisienne&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css?v=16">
-<link rel="stylesheet" href="/team/team.css?v=10">
-<script src="/team/team.js?v=10" defer></script>
+<link rel="stylesheet" href="/team/team.css?v=13">
+<script src="/team/team.js?v=13" defer></script>
 </head>
 <body class="st-page" data-st="landing">
 <nav class="topnav" aria-label="Main">
@@ -108,6 +108,23 @@
     </div>
   </section>
 
+  <section id="giving" class="st-giving-sec" hidden>
+    <div class="wrap">
+      <div class="st-giving">
+        <div>
+          <p class="st-kicker">Giving week</p>
+          <h2 id="st-give-h">Hearts that give back</h2>
+          <p id="st-give-p"></p>
+        </div>
+        <div class="st-give-meter">
+          <p class="st-give-big"><span id="st-give-raised">$0</span><small id="st-give-cap"></small></p>
+          <div class="st-bar"><span id="st-give-fill"></span></div>
+          <p class="st-fine" id="st-give-sub"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section id="seating">
     <div class="wrap">
       <p class="st-kicker">The seating chart</p>
@@ -168,6 +185,11 @@
           <h2>Lila's to-do list</h2>
           <p>She made a list. Of course she did. Pick anything from it, any time.</p>
         </div>
+<div class="st-group"><div class="st-group-h"><h3><span aria-hidden="true">🥂</span> Challenges</h3><span class="st-badge st-gold">New every day</span></div>
+<p class="st-fine" style="margin:.35rem 0 .2rem">A fresh daily challenge at midnight and a new weekly one every Monday. Find them on the log page.</p><ul class="st-tasks">
+<li class="st-task"><span class="st-box" aria-hidden="true"></span><span class="st-name">Daily challenge</span><span class="st-pts">2<small>hearts</small></span><span class="st-meta">Quick and fun, once a day.<span class="st-live" data-challenge="daily"></span></span></li>
+<li class="st-task"><span class="st-box" aria-hidden="true"></span><span class="st-name">Weekly challenge</span><span class="st-pts">6<small>hearts</small></span><span class="st-meta">A little more creative, once a week.<span class="st-live" data-challenge="weekly"></span></span></li>
+</ul></div>
 <div class="st-group"><div class="st-group-h"><h3><span aria-hidden="true">🎀</span> Getting started</h3></div>
 <p class="st-fine" style="margin:.35rem 0 .2rem">Quick wins for your first day.</p><ul class="st-tasks">
 <li class="st-task"><span class="st-box" aria-hidden="true"></span><span class="st-name">Follow Lucy on Instagram and TikTok</span><span class="st-pts">1<small>heart</small></span><span class="st-meta">Once</span></li>
@@ -188,6 +210,14 @@
 <li class="st-task"><span class="st-box" aria-hidden="true"></span><span class="st-name">Request the book at your library</span><span class="st-pts">15<small>hearts</small></span><span class="st-meta">Up to 3</span></li>
 <li class="st-task"><span class="st-box" aria-hidden="true"></span><span class="st-name">Ask a local bookstore to stock it</span><span class="st-pts">15<small>hearts</small></span><span class="st-meta">Up to 3</span></li>
 <li class="st-task st-later"><span class="st-box" aria-hidden="true"></span><span class="st-name">Launch shelfie: the book on a real shelf<span class="st-later-tag">Opens on launch day</span></span><span class="st-pts">20<small>hearts</small></span><span class="st-meta">Up to 3</span></li>
+</ul></div>
+<div class="st-group"><div class="st-group-h"><h3><span aria-hidden="true">🌷</span> Something good</h3><span class="st-badge">Real life</span></div>
+<p class="st-fine" style="margin:.35rem 0 .2rem">Real-life ways to make your corner of the world a little better. Snap a photo for proof.</p><ul class="st-tasks">
+<li class="st-task"><span class="st-box" aria-hidden="true"></span><span class="st-name">Leave a book in a Little Free Library</span><span class="st-pts">5<small>hearts</small></span><span class="st-meta">Counts toward 4 good deeds a month</span></li>
+<li class="st-task"><span class="st-box" aria-hidden="true"></span><span class="st-name">Donate books to a library, school, shelter or hospital</span><span class="st-pts">5<small>hearts</small></span><span class="st-meta">Counts toward 4 good deeds a month</span></li>
+<li class="st-task"><span class="st-box" aria-hidden="true"></span><span class="st-name">Pick up litter at a park, trail or beach</span><span class="st-pts">5<small>hearts</small></span><span class="st-meta">Counts toward 4 good deeds a month</span></li>
+<li class="st-task"><span class="st-box" aria-hidden="true"></span><span class="st-name">Volunteer anywhere (log your hours)</span><span class="st-pts">2<small>hearts an hour</small></span><span class="st-meta">Up to 8 hours a month</span></li>
+<li class="st-task"><span class="st-box" aria-hidden="true"></span><span class="st-name">Give a thank-you note to a librarian or bookseller</span><span class="st-pts">3<small>hearts</small></span><span class="st-meta">Counts toward 4 good deeds a month</span></li>
 </ul></div>
 <div class="st-group"><div class="st-group-h"><h3><span aria-hidden="true">📖</span> Early readers</h3><span class="st-badge st-soft">Opens later</span></div>
 <p class="st-fine" style="margin:.35rem 0 .2rem">For Wedding Party members who read an early copy.</p><ul class="st-tasks">
@@ -303,6 +333,7 @@
         <div class="st-card st-menu"><h3>The Head Table prize menu</h3>
           <p class="st-fine" style="margin:-.3rem 0 .6rem">The final top 5 each pick 2, in order of rank. Once a one-of-a-kind prize is picked, it's gone. More prizes are on the way.</p>
           <ul class="st-menu-list">
+            <li><span class="st-emoji" aria-hidden="true">&#128157;</span><div><strong>A donation in your name</strong><span class="st-sub">To a registered nonprofit of your choice.</span></div></li>
             <li><span class="st-emoji" aria-hidden="true">&#128214;</span><div><strong>First reader for life</strong><span class="st-sub">A guaranteed early copy of every future book, plus a book two chapter before anyone else.</span></div></li>
             <li><span class="st-emoji" aria-hidden="true">&#127991;&#65039;</span><div><strong>Name a character or place in book two</strong><span class="st-sub">One of a kind. Within reason, and Lucy gets final say.</span></div></li>
             <li><span class="st-emoji" aria-hidden="true">&#128221;</span><div><strong>A signed copy with a handwritten letter</strong><span class="st-sub">Personalized, with a letter just for you.</span></div></li>
