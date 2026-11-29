@@ -325,6 +325,7 @@
     var tasksP = apiGet('tasks');
     signInFlow(root, function (c, meRes) {
       root.innerHTML = signedBar(c) + '<div id="st-log-body"><div class="st-skel" style="height:8rem"></div></div>';
+      slowNotice('#st-log-body');
       $('[data-signout]', root).addEventListener('click', signOut);
       Promise.all([tasksP, meRes ? Promise.resolve(meRes) : api('me', { email: c.email, code: c.code })]).then(function (r) {
         var tasks = r[0], me = r[1];
@@ -543,10 +544,14 @@
     signInFlow(root, function (c, meRes) {
       root.innerHTML = signedBar(c) + '<div id="st-dash"><div class="st-skel" style="height:14rem"></div></div>';
       $('[data-signout]', root).addEventListener('click', signOut);
+      slowNotice('#st-dash');
       (meRes ? Promise.resolve(meRes) : api('me', { email: c.email, code: c.code })).then(function (me) {
-        if (!me.ok) { store('lh_team', null); location.reload(); return; }
+        if (!me.ok) {
+          if (/couldn't find/i.test(me.error || '')) { store('lh_team', null); location.reload(); return; }
+          $('#st-dash').innerHTML = '<p class="st-empty">' + esc(me.error || 'Something went wrong.') + ' <a href="">Try again</a></p>'; return;
+        }
         $('#st-total').textContent = '♥ ' + me.hearts;
-        renderDash(me);
+        try { renderDash(me); } catch (err) { $('#st-dash').innerHTML = '<p class="st-empty">We couldn\'t show your seat just now. <a href="">Refresh</a> to try again.</p>'; if (window.console) console.error(err); return; }
         boardP.then(function (b) { renderBoard(b, me); });
         tasksP.then(function (t) { renderChallengePanel(t, me); if (t && t.ok) renderGiving(t.giving); });
       });
@@ -564,6 +569,14 @@
       return '<a class="st-chal-row' + (done ? ' st-done' : '') + '" href="/team/log/?task=' + esc(x.id) + '"><span><span class="st-chal-tag">' + (x.kind === 'daily' ? 'Daily' : 'Weekly') + '</span> ' + esc(x.label) +
         '<small>' + (done ? '✓ Done! ' : '') + 'New one in ' + esc(timeLeft(x.endsAt).text.replace(' left', '')) + '</small></span><b>+' + x.hearts + '</b></a>';
     }).join('');
+  }
+
+
+  function slowNotice(sel) {
+    setTimeout(function () {
+      var el = $(sel);
+      if (el && el.querySelector('.st-skel')) el.insertAdjacentHTML('afterbegin', '<p class="st-fine" style="text-align:center;margin-bottom:.8rem">Still loading. The team server can take a few extra seconds to wake up.</p>');
+    }, 8000);
   }
 
   function tierClass(t) { return t === 'Guest' ? 'st-t-guest' : t === 'Head Table' ? 'st-t-head' : ''; }
