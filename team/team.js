@@ -354,7 +354,11 @@
     var body = $('#st-log-body');
     // Open tasks first (in sheet order, with "Something good" right after the challenges); anything not open yet goes under "Coming soon".
     var groups = {}, order = [], soon = {}, soonOrder = [];
+    var finished = [];
     state.tasks.forEach(function (t) {
+      var left = state.me.remaining[t.id];
+      var fsEarned = t.needs === 'auto_bonus' && ((state.me.progress || {}).firstSteps || {}).earned;
+      if (t.active && !t.kind && ((left === 0 && (t.period === 'once' || t.period === 'total')) || fsEarned)) { finished.push(t); return; }
       var g = t.active ? groups : soon, o = t.active ? order : soonOrder;
       if (!g[t.section]) { g[t.section] = []; o.push(t.section); }
       g[t.section].push(t);
@@ -364,6 +368,11 @@
     function card(t) {
       var left = state.me.remaining[t.id];
       var done = left === 0;
+      if (t.needs === 'auto_bonus') {
+        var fp = (state.me.progress || {}).firstSteps || { done: 0, goal: 3, earned: false };
+        var am = fp.earned ? '<span class="st-left">\u2713 Earned!</span>' : 'Automatic &middot; <span class="st-left">' + Math.min(fp.done, fp.goal) + ' of ' + fp.goal + ' tasks</span>';
+        return '<button type="button" class="st-pick st-auto' + (fp.earned ? ' st-done' : '') + '" disabled><span class="st-name">' + esc(t.label) + '</span><span class="st-pts">' + esc(ptsText(t)) + '</span><span class="st-meta">' + am + '</span></button>';
+      }
       var meta = t.kind ? challengeMeta(t, done) : !t.active ? esc(t.opens || 'Opens later') :
         done ? '<span class="st-left">✓ ' + (t.period === 'once' || t.period === 'total' ? 'Done!' : 'Maxed ' + periodWord(t.period)) + '</span>' :
         esc(capText(t)) + (left != null && t.period !== 'once' ? ' &middot; <span class="st-left">' + left + ' left</span>' : '');
@@ -376,6 +385,10 @@
       html += '<div class="st-pick-group' + (sec === 'Challenges' ? ' st-chal-group' : '') + '"><h2><span aria-hidden="true">' + (SECTION_EMOJI[sec] || '♥') + '</span>' + esc(secTitle) + '</h2><div class="st-pick-grid">' +
         groups[sec].map(card).join('') + '</div></div>';
     });
+    if (finished.length) {
+      html += '<details class="st-finished"><summary><span class="st-badge st-gold">\u2713 ' + finished.length + ' finished</span> Tasks you\'ve completed for good</summary><div class="st-pick-grid">' +
+        finished.map(card).join('') + '</div></details>';
+    }
     if (soonOrder.length) {
       html += '<div class="st-soon"><div class="st-soon-head"><span class="st-badge st-soft">Coming soon</span><h2>Unlocks closer to launch</h2>' +
         '<p>These open as early copies, preorders and launch day arrive. Watch the team account for the heads-up.</p></div>';
@@ -413,7 +426,9 @@
         '<div class="st-stepper"><button type="button" data-step="-1" aria-label="One fewer">−</button><input id="lg-count" name="count" type="number" inputmode="numeric" min="1" max="' + maxCount + '" value="1"><button type="button" data-step="1" aria-label="One more">+</button></div></div>';
     }
     if (needsLoc) {
-      html += '<div class="st-field"><label for="lg-loc">Name of the place <span class="st-hint">(the place and the city)</span></label><input id="lg-loc" name="location" type="text" maxlength="120" placeholder="Example: Pages &amp; Co, Duluth"></div>';
+            html += t.id === 'game_share'
+        ? '<div class="st-field"><label for="lg-loc">Which game?</label><select id="lg-loc" name="location"><option value="">Pick one</option><option>Lila or Nate quiz</option><option>Cake tasting</option><option>Seating chart puzzle</option></select></div>'
+        : '<div class="st-field"><label for="lg-loc">Name of the place <span class="st-hint">(the place and the city)</span></label><input id="lg-loc" name="location" type="text" maxlength="120" placeholder="Example: Pages &amp; Co, Duluth"></div>';
     }
     if (needsShot) {
       html += '<div class="st-field"><span class="st-legend">' + (t.needs === 'link_or_screenshot' ? 'Screenshot <span class="st-hint">(or add a link below)</span>' : 'Photo or screenshot') + '</span>' +
@@ -600,6 +615,19 @@
       }).join('') + '</ul><p class="st-fine">' + plural(ref.credited, 'plus-one') + ' so far &middot; ' + (ref.perPlusOne || 3) + ' hearts each &middot; <a href="/team/#plus-ones">See milestones</a></p></div>';
   }
 
+
+  function monthHtml(me) {
+    var mp = (me.progress || {}).monthly;
+    if (!mp) return '';
+    var pct = Math.min(100, mp.days / mp.goal * 100);
+    var line = mp.earned ? '✓ Goal hit! +' + mp.bonus + ' bonus hearts are yours this month.'
+      : (mp.goal - mp.days) + ' more ' + (mp.goal - mp.days === 1 ? 'day' : 'days') + ' with hearts this month for +' + mp.bonus + ' bonus hearts.';
+    return '<div class="st-panel"><h2>📅 Monthly goal</h2><p>Log hearts on ' + mp.goal + ' different days this month.</p>' +
+      '<p class="st-ms-next"><strong>' + Math.min(mp.days, mp.goal) + ' of ' + mp.goal + ' days</strong></p>' +
+      '<div class="st-bar" style="height:.6rem;background:#fff;border:1px solid var(--st-line);border-radius:999px;overflow:hidden"><span style="display:block;height:100%;width:' + pct + '%;background:linear-gradient(90deg,var(--st-rose),var(--berry))"></span></div>' +
+      '<p class="st-fine" style="margin-top:.5rem">' + esc(line) + ' Resets on the 1st.</p></div>';
+  }
+
   function renderDash(me) {
     var p = progressFor(me);
     var hist = me.logs.length ? me.logs.map(function (l) {
@@ -625,6 +653,7 @@
       '<div class="st-panel" style="margin-top:1.2rem"><h2>Your hearts</h2><table class="st-history"><thead><tr><th>Date</th><th>Task</th><th style="text-align:right">Hearts</th></tr></thead><tbody>' + hist + '</tbody></table></div>' +
       '</div><div class="st-side-stack">' +
       '<div class="st-panel st-give-panel" id="st-give-panel" hidden></div>' +
+      monthHtml(me) +
       '<div class="st-panel" id="st-chal-panel"><h2>🥂 Today\'s challenges</h2><div class="st-skel"></div></div>' +
       '<div class="st-panel"><h2>Bring a plus-one</h2><p>Share your link. You earn hearts when a friend RSVPs and logs their first task. Each person can only be brought once.</p>' +
       '<div class="st-copy"><input readonly value="' + esc(me.member.refLink) + '" aria-label="Your plus-one link"><button type="button" class="st-btn st-small" id="st-copyref">Copy</button></div>' +

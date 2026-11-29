@@ -545,3 +545,11 @@
 .st-soon-head p { margin: 0; font-size: .95rem; color: var(--ink-soft); }
 .st-soon h3 { font-size: 1.15rem; margin: 0 0 .55rem; color: var(--ink-soft); }
 .st-soon .st-pick { background: transparent; border-style: dashed; }
+
+/* Finished tasks + automatic bonus card */
+.st-finished { border: 1px solid var(--st-line); border-radius: 18px; background: #fff; padding: .8rem 1rem; }
+.st-finished summary { cursor: pointer; display: flex; gap: .7rem; align-items: center; font-weight: 700; color: var(--ink-soft); font-size: .95rem; list-style: none; }
+.st-finished summary::-webkit-details-marker { display: none; }
+.st-finished[open] summary { margin-bottom: .8rem; }
+.st-pick.st-auto { background: var(--st-cream); border-style: dashed; border-color: var(--st-gold); cursor: default; transform: none; box-shadow: none; }
+.st-field select { width: 100%; font: 400 1rem/1.4 var(--body); color: var(--ink); background: #fff; border: 1.5px solid #D9C3C9; border-radius: 12px; padding: .8rem .9rem; }
