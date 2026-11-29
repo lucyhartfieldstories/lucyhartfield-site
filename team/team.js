@@ -26,7 +26,10 @@
   function api(action, payload) {
     if (!API_URL) return Promise.resolve({ ok: false, error: 'The street team opens very soon. Join the newsletter and you\'ll be the first to know!' });
     var body = Object.assign({ action: action }, payload || {});
-    return fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), redirect: 'follow' })
+    var ctl = window.AbortController ? new AbortController() : null;
+    var timer = ctl ? setTimeout(function () { ctl.abort(); }, action === 'log' ? 60000 : 25000) : null;
+    return fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), redirect: 'follow', signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { if (timer) clearTimeout(timer); return r; }, function (e) { if (timer) clearTimeout(timer); throw e; })
       .then(function (r) { return r.json(); })
       .catch(function () { return { ok: false, error: 'We couldn\'t reach the team server. Check your connection and try again.' }; });
   }
@@ -84,8 +87,11 @@
   })();
 
   function creds() { return store('lh_team'); }
+  function cachedMe(c) { var x = store('lh_me_' + c.code); return x && x.ok ? x : null; }
+  function saveMe(c, me) { if (me && me.ok) store('lh_me_' + c.code, me); }
+  function cachedTasks() { var x = store('lh_tasks'); return x && x.ok ? x : null; }
   function saveCreds(c) { store('lh_team', c); }
-  function signOut() { store('lh_team', null); location.reload(); }
+  function signOut() { var c = creds(); if (c) store('lh_me_' + c.code, null); store('lh_team', null); location.reload(); }
 
   /* ---------- image compression (also strips EXIF/GPS) ---------- */
   function compressImage(file) {
@@ -322,21 +328,33 @@
   function initLog() {
     var root = $('#st-log');
     if (!root) return;
-    var tasksP = apiGet('tasks');
+    var tasksP = apiGet('tasks').then(function (t) { if (t && t.ok) store('lh_tasks', t); return t; });
     signInFlow(root, function (c, meRes) {
       root.innerHTML = signedBar(c) + '<div id="st-log-body"><div class="st-skel" style="height:8rem"></div></div>';
-      slowNotice('#st-log-body');
       $('[data-signout]', root).addEventListener('click', signOut);
+      var want = null;
+      try { want = new URLSearchParams(location.search).get('task'); } catch (e) {}
+      var state = null;
+      function show(tasks, me, fresh) {
+        $('#st-total').textContent = '\u2665 ' + me.hearts;
+        var busy = $('#st-log-form') || $('.st-yay');
+        if (state && busy) { state.tasks = tasks.tasks; state.me = me; return; }
+        state = { c: c, tasks: tasks.tasks, me: me };
+        var t = want && state.tasks.filter(function (x) { return x.id === want && x.active; })[0];
+        if (t) { want = null; renderTaskForm(state, t); } else renderPicker(state);
+      }
+      var cm = cachedMe(c), ct = cachedTasks();
+      if (cm && ct) show(ct, cm, false); else slowNotice('#st-log-body');
       Promise.all([tasksP, meRes ? Promise.resolve(meRes) : api('me', { email: c.email, code: c.code })]).then(function (r) {
         var tasks = r[0], me = r[1];
-        if (!me.ok) { store('lh_team', null); root.innerHTML = ''; showMsg(root.appendChild(Object.assign(document.createElement('div'), { className: 'st-msg' })), me.error); setTimeout(function () { location.reload(); }, 2500); return; }
-        if (!tasks.ok) { $('#st-log-body').innerHTML = '<p class="st-empty">We couldn\'t load the to-do list. Refresh to try again.</p>'; return; }
-        $('#st-total').textContent = '♥ ' + me.hearts;
-        var state = { c: c, tasks: tasks.tasks, me: me };
-        var want = null;
-        try { want = new URLSearchParams(location.search).get('task'); } catch (e) {}
-        var t = want && state.tasks.filter(function (x) { return x.id === want && x.active; })[0];
-        if (t) renderTaskForm(state, t); else renderPicker(state);
+        if (!me.ok) {
+          if (/couldn't find/i.test(me.error || '')) { store('lh_team', null); location.reload(); return; }
+          if (!state) $('#st-log-body').innerHTML = '<p class="st-empty">' + esc(me.error || 'Something went wrong.') + ' <a href="">Try again</a></p>';
+          return;
+        }
+        saveMe(c, me);
+        if (!tasks.ok) { if (!state) $('#st-log-body').innerHTML = '<p class="st-empty">We couldn\'t load the to-do list. <a href="">Try again</a></p>'; return; }
+        show(tasks, me, true);
       });
     });
   }
@@ -530,7 +548,7 @@
     setTimeout(function () { burstFrom($('#st-plus')); }, 120);
     $('#st-again').addEventListener('click', function () {
       $('#st-log-body').innerHTML = '<div class="st-skel" style="height:8rem"></div>';
-      api('me', { email: state.c.email, code: state.c.code }).then(function (me) { if (me.ok) state.me = me; renderPicker(state); });
+      api('me', { email: state.c.email, code: state.c.code }).then(function (me) { if (me.ok) { state.me = me; saveMe(state.c, me); } renderPicker(state); });
     });
   }
 
@@ -544,12 +562,16 @@
     signInFlow(root, function (c, meRes) {
       root.innerHTML = signedBar(c) + '<div id="st-dash"><div class="st-skel" style="height:14rem"></div></div>';
       $('[data-signout]', root).addEventListener('click', signOut);
-      slowNotice('#st-dash');
+      var cm = cachedMe(c), shown = false;
+      if (cm) { try { $('#st-total').textContent = '♥ ' + cm.hearts; renderDash(cm); shown = true; } catch (e) { shown = false; } }
+      if (!shown) slowNotice('#st-dash');
       (meRes ? Promise.resolve(meRes) : api('me', { email: c.email, code: c.code })).then(function (me) {
         if (!me.ok) {
           if (/couldn't find/i.test(me.error || '')) { store('lh_team', null); location.reload(); return; }
-          $('#st-dash').innerHTML = '<p class="st-empty">' + esc(me.error || 'Something went wrong.') + ' <a href="">Try again</a></p>'; return;
+          if (!shown) $('#st-dash').innerHTML = '<p class="st-empty">' + esc(me.error || 'Something went wrong.') + ' <a href="">Try again</a></p>';
+          return;
         }
+        saveMe(c, me);
         $('#st-total').textContent = '♥ ' + me.hearts;
         try { renderDash(me); } catch (err) { $('#st-dash').innerHTML = '<p class="st-empty">We couldn\'t show your seat just now. <a href="">Refresh</a> to try again.</p>'; if (window.console) console.error(err); return; }
         boardP.then(function (b) { renderBoard(b, me); });
