@@ -379,11 +379,18 @@
       return '<button type="button" class="st-pick' + (done ? ' st-done' : '') + (t.kind ? ' st-chal' : '') + '" data-task="' + esc(t.id) + '"' + (!t.active || done ? ' disabled' : '') + '>' +
         '<span class="st-name">' + esc(t.label) + '</span><span class="st-pts">' + esc(ptsText(t)) + '</span><span class="st-meta">' + meta + '</span></button>';
     }
+    function monthCard() {
+      var mp = (state.me.progress || {}).monthly;
+      if (!mp) return '';
+      var meta = '<span class="st-chal-tag">Monthly</span> ' + (mp.earned ? '<span class="st-left">\u2713 Earned this month!</span>'
+        : '<span class="st-left">' + Math.min(mp.days, mp.goal) + ' of ' + mp.goal + ' days</span> &middot; automatic');
+      return '<button type="button" class="st-pick st-chal st-auto' + (mp.earned ? ' st-done' : '') + '" disabled><span class="st-name">Log hearts on ' + mp.goal + ' different days this month</span><span class="st-pts">+' + mp.bonus + '</span><span class="st-meta">' + meta + '</span></button>';
+    }
     var html = '<div class="st-picker">';
     order.forEach(function (sec) {
       var secTitle = sec === 'Challenges' ? 'Today\'s challenges' : sec;
       html += '<div class="st-pick-group' + (sec === 'Challenges' ? ' st-chal-group' : '') + '"><h2><span aria-hidden="true">' + (SECTION_EMOJI[sec] || '♥') + '</span>' + esc(secTitle) + '</h2><div class="st-pick-grid">' +
-        groups[sec].map(card).join('') + '</div></div>';
+        groups[sec].map(card).join('') + (sec === 'Challenges' ? monthCard() : '') + '</div></div>';
     });
     if (finished.length) {
       html += '<details class="st-finished"><summary><span class="st-badge st-gold">\u2713 ' + finished.length + ' finished</span> Tasks you\'ve completed for good</summary><div class="st-pick-grid">' +
