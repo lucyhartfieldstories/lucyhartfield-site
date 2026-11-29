@@ -386,11 +386,19 @@
         : '<span class="st-left">' + Math.min(mp.days, mp.goal) + ' of ' + mp.goal + ' days</span> &middot; automatic');
       return '<button type="button" class="st-pick st-chal st-auto' + (mp.earned ? ' st-done' : '') + '" disabled><span class="st-name">Log hearts on ' + mp.goal + ' different days this month</span><span class="st-pts">+' + mp.bonus + '</span><span class="st-meta">' + meta + '</span></button>';
     }
+    function favorCard() {
+      var fv = (state.me.progress || {}).favors;
+      if (!fv) return '';
+      var inIt = fv.hearts >= fv.goal;
+      var meta = '<span class="st-chal-tag">Drawing</span> ' + (fv.wonBefore ? '<span class="st-left">\u2713 You won a favor box!</span>'
+        : inIt ? '<span class="st-left">\u2713 You\'re in this month\'s drawing!</span>' : '<span class="st-left">' + fv.hearts + ' of ' + fv.goal + ' hearts</span> this month');
+      return '<button type="button" class="st-pick st-chal st-auto' + (inIt || fv.wonBefore ? ' st-done' : '') + '" disabled><span class="st-name">Wedding favors: earn ' + fv.goal + ' hearts this month to enter</span><span class="st-pts">\uD83C\uDF81</span><span class="st-meta">' + meta + '</span></button>';
+    }
     var html = '<div class="st-picker">';
     order.forEach(function (sec) {
       var secTitle = sec === 'Challenges' ? 'Today\'s challenges' : sec;
       html += '<div class="st-pick-group' + (sec === 'Challenges' ? ' st-chal-group' : '') + '"><h2><span aria-hidden="true">' + (SECTION_EMOJI[sec] || '♥') + '</span>' + esc(secTitle) + '</h2><div class="st-pick-grid">' +
-        groups[sec].map(card).join('') + (sec === 'Challenges' ? monthCard() : '') + '</div></div>';
+        groups[sec].map(card).join('') + (sec === 'Challenges' ? monthCard() + favorCard() : '') + '</div></div>';
     });
     if (finished.length) {
       html += '<details class="st-finished"><summary><span class="st-badge st-gold">\u2713 ' + finished.length + ' finished</span> Tasks you\'ve completed for good</summary><div class="st-pick-grid">' +
@@ -623,6 +631,18 @@
   }
 
 
+  function favorHtml(me) {
+    var fv = (me.progress || {}).favors;
+    if (!fv) return '';
+    var pct = Math.min(100, fv.hearts / fv.goal * 100), inIt = fv.hearts >= fv.goal;
+    var line = fv.wonBefore ? 'You already won a favor box. Thank you for being here! Your hearts still count everywhere else.'
+      : inIt ? 'You\'re in this month\'s drawing! \uD83D\uDC90 Winner drawn on the 1st.'
+      : (fv.goal - fv.hearts) + ' more hearts this month to enter the drawing.';
+    return '<div class="st-panel"><h2>\uD83C\uDF81 Wedding favors</h2><p>Earn ' + fv.goal + ' hearts in a month and you\'re entered to win a little favor box.</p>' +
+      '<p class="st-ms-next"><strong>' + Math.min(fv.hearts, fv.goal) + ' of ' + fv.goal + ' hearts</strong></p>' +
+      '<div class="st-bar" style="height:.6rem;background:#fff;border:1px solid var(--st-line);border-radius:999px;overflow:hidden"><span style="display:block;height:100%;width:' + pct + '%;background:linear-gradient(90deg,var(--st-rose),var(--berry))"></span></div>' +
+      '<p class="st-fine" style="margin-top:.5rem">' + esc(line) + '</p></div>';
+  }
   function monthHtml(me) {
     var mp = (me.progress || {}).monthly;
     if (!mp) return '';
@@ -660,7 +680,7 @@
       '<div class="st-panel" style="margin-top:1.2rem"><h2>Your hearts</h2><table class="st-history"><thead><tr><th>Date</th><th>Task</th><th style="text-align:right">Hearts</th></tr></thead><tbody>' + hist + '</tbody></table></div>' +
       '</div><div class="st-side-stack">' +
       '<div class="st-panel st-give-panel" id="st-give-panel" hidden></div>' +
-      monthHtml(me) +
+      monthHtml(me) + favorHtml(me) +
       '<div class="st-panel" id="st-chal-panel"><h2>🥂 Today\'s challenges</h2><div class="st-skel"></div></div>' +
       '<div class="st-panel"><h2>Bring a plus-one</h2><p>Share your link. You earn hearts when a friend RSVPs and logs their first task. Each person can only be brought once.</p>' +
       '<div class="st-copy"><input readonly value="' + esc(me.member.refLink) + '" aria-label="Your plus-one link"><button type="button" class="st-btn st-small" id="st-copyref">Copy</button></div>' +

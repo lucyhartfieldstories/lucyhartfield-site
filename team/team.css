@@ -511,7 +511,7 @@
 @media (max-width: 480px) { .st-milestones { grid-template-columns: repeat(2, 1fr); } }
 
 /* Challenges */
-.st-chal-group .st-pick-grid { grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); }
+.st-chal-group .st-pick-grid { grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
 .st-pick.st-chal { background: linear-gradient(160deg, #fff, var(--st-cream)); border-color: var(--st-gold); }
 .st-pick.st-chal.st-done { background: #FBF6F7; border-color: var(--st-line); }
 .st-chal-tag { display: inline-block; font: 700 .68rem/1 var(--body); letter-spacing: .08em; text-transform: uppercase; background: var(--st-gold); color: #fff; border-radius: 999px; padding: .28rem .5rem; vertical-align: .1em; }
@@ -553,3 +553,10 @@
 .st-finished[open] summary { margin-bottom: .8rem; }
 .st-pick.st-auto { background: var(--st-cream); border-style: dashed; border-color: var(--st-gold); cursor: default; transform: none; box-shadow: none; }
 .st-field select { width: 100%; font: 400 1rem/1.4 var(--body); color: var(--ink); background: #fff; border: 1.5px solid #D9C3C9; border-radius: 12px; padding: .8rem .9rem; }
+
+/* Wedding favors */
+.st-favors-sec { background: var(--blush); }
+.st-favors { display: grid; grid-template-columns: auto 1fr; gap: 2rem; align-items: center; max-width: 900px; }
+.st-favor-box { width: 8rem; height: 8rem; border-radius: 28px; background: var(--st-cream); display: grid; place-items: center; font-size: 4rem; box-shadow: var(--st-shadow); transform: rotate(-4deg); outline: 2px dashed var(--st-gold); outline-offset: -10px; }
+.st-favors h2 { margin-top: 0; }
+@media (max-width: 600px) { .st-favors { grid-template-columns: 1fr; } .st-favor-box { width: 6rem; height: 6rem; font-size: 3rem; } }
