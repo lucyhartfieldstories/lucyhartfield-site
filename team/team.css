@@ -81,7 +81,7 @@
 .st-hero .wrap { position: relative; z-index: 1; }
 
 /* Perks */
-.st-perks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.1rem; list-style: none; padding: 0; margin: 0; }
+.st-perks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.1rem; list-style: none; padding: 0; margin: 0; }
 .st-perks li {
   background: #fff; border: 1px solid var(--st-line); border-radius: 18px; padding: 1.4rem 1.25rem 1.3rem;
   transition: transform .2s ease, box-shadow .2s ease;
@@ -93,7 +93,7 @@
 
 /* How it works */
 .st-how { background: #fff; border-block: 1px solid var(--st-line); }
-.st-steps { list-style: none; counter-reset: st; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(1.25rem, 3vw, 2.5rem); }
+.st-steps { list-style: none; counter-reset: st; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(1.25rem, 3vw, 2.5rem); }
 .st-steps li { counter-increment: st; position: relative; padding-top: 3.4rem; }
 .st-steps li::before {
   content: counter(st); position: absolute; top: 0; left: 0; width: 2.6rem; height: 2.6rem; border-radius: 50%;
@@ -403,7 +403,8 @@
 /* Responsive */
 @media (max-width: 980px) {
   .st-tables { grid-template-columns: repeat(2, 1fr); }
-  .st-perks { grid-template-columns: 1fr; }
+  .st-perks { grid-template-columns: repeat(2, 1fr); }
+  .st-steps { grid-template-columns: repeat(2, 1fr); }
   .st-road { grid-template-columns: repeat(3, 1fr); row-gap: 1.5rem; }
   .st-road::before { display: none; }
 }

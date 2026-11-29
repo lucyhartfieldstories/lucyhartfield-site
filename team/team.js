@@ -398,7 +398,7 @@
         '<div class="st-stepper"><button type="button" data-step="-1" aria-label="One fewer">−</button><input id="lg-count" name="count" type="number" inputmode="numeric" min="1" max="' + maxCount + '" value="1"><button type="button" data-step="1" aria-label="One more">+</button></div></div>';
     }
     if (needsLoc) {
-      html += '<div class="st-field"><label for="lg-loc">Name of the place <span class="st-hint">(store, library or spot, plus the city)</span></label><input id="lg-loc" name="location" type="text" maxlength="120" placeholder="Example: Pages &amp; Co, Duluth"></div>';
+      html += '<div class="st-field"><label for="lg-loc">Name of the place <span class="st-hint">(the place and the city)</span></label><input id="lg-loc" name="location" type="text" maxlength="120" placeholder="Example: Pages &amp; Co, Duluth"></div>';
     }
     if (needsShot) {
       html += '<div class="st-field"><span class="st-legend">' + (t.needs === 'link_or_screenshot' ? 'Screenshot <span class="st-hint">(or add a link below)</span>' : 'Photo or screenshot') + '</span>' +
@@ -554,7 +554,7 @@
     steps.push({ cls: stepState(pcHold), name: 'Planning Committee', perks: 'Top ' + th.planningCommitteeSize + ': a gift box, and your name in the book at Save the Date',
       status: pcHold ? 'Holding seat #' + r : (r <= th.planningCommitteeSize ? 'Top ' + th.planningCommitteeSize + ' now, ' + hearts(wp - h) + ' to qualify' : 'About ' + hearts(gap(th.planningCommitteeCut, th.planningCommitteeSize)) + (r > th.planningCommitteeSize ? ' (' + plural(r - th.planningCommitteeSize, 'spot') + ') away' : ' away')) });
     var htHold = inWP && r <= th.headTableSize;
-    steps.push({ cls: stepState(htHold), name: 'Head Table', perks: 'Top ' + th.headTableSize + ': the big box, a giveaway on your account, prize picks and your own page in the book',
+    steps.push({ cls: stepState(htHold), name: 'Head Table', perks: 'Top ' + th.headTableSize + ': the big box, a giveaway on your account and prize picks, plus your own page in the book',
       status: htHold ? 'Holding seat #' + r : (r <= th.headTableSize ? 'Top ' + th.headTableSize + ' now, ' + hearts(wp - h) + ' to qualify' : 'About ' + hearts(gap(th.headTableCut, th.headTableSize)) + (r > th.headTableSize ? ' (' + plural(r - th.headTableSize, 'spot') + ') away' : ' away')) });
     // mark the first locked step as "next"
     for (var i = 0; i < steps.length; i++) { if (steps[i].cls === 'st-lock') { steps[i].cls = 'st-next'; break; } }
@@ -595,7 +595,7 @@
     $('#st-dash').innerHTML =
       '<div class="st-clocks">' +
       '<div class="st-clock" data-deadline="saveTheDate" data-closed="Names are locked in"><span class="st-clock-l">\uD83D\uDCC5 Save the Date</span><strong data-left></strong><span class="st-clock-s">Top 25 get printed in the book</span></div>' +
-      '<div class="st-clock" data-deadline="saveYourSeat" data-closed="Final seats are set"><span class="st-clock-l">\uD83E\uDE91 Save Your Seat</span><strong data-left></strong><span class="st-clock-s">Final seats, gifts and prizes</span></div>' +
+      '<div class="st-clock" data-deadline="saveYourSeat" data-closed="Final seats are set"><span class="st-clock-l">\uD83E\uDE91 Save Your Seat</span><strong data-left></strong><span class="st-clock-s">Final seats and prizes</span></div>' +
       '</div>' +
       '<div class="st-dash"><div>' +
       '<div class="st-seat"><p class="st-hi">Hi, ' + esc(me.member.firstName) + '!</p>' +
