@@ -97,14 +97,14 @@
         var img = new Image();
         img.onerror = function () { reject(new Error('We couldn\'t open that image. Try a PNG or JPG screenshot.')); };
         img.onload = function () {
-          var max = 1600, w = img.naturalWidth, h = img.naturalHeight;
+          var max = 1280, w = img.naturalWidth, h = img.naturalHeight;
           var scale = Math.min(1, max / Math.max(w, h));
           var c = document.createElement('canvas');
           c.width = Math.round(w * scale); c.height = Math.round(h * scale);
           var ctx = c.getContext('2d');
           ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
           ctx.drawImage(img, 0, 0, c.width, c.height);
-          var url = c.toDataURL('image/jpeg', 0.82);
+          var url = c.toDataURL('image/jpeg', 0.75);
           resolve({ mime: 'image/jpeg', data: url.split(',')[1], preview: url });
         };
         img.src = reader.result;
