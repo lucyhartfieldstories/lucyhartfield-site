@@ -390,6 +390,9 @@
       var fv = (state.me.progress || {}).favors;
       if (!fv) return '';
       var inIt = fv.hearts >= fv.goal;
+      if (fv.open === false) {
+        return '<button type="button" class="st-pick st-chal st-auto" disabled><span class="st-name">Wedding favors: earn ' + fv.goal + ' hearts in a month to enter</span><span class="st-pts">\uD83C\uDF81</span><span class="st-meta"><span class="st-chal-tag">Drawing</span> Opens ' + esc(fmtStamp(fv.opensAt)) + '</span></button>';
+      }
       var meta = '<span class="st-chal-tag">Drawing</span> ' + (fv.wonBefore ? '<span class="st-left">\u2713 You won a favor box!</span>'
         : inIt ? '<span class="st-left">\u2713 You\'re in this month\'s drawing!</span>' : '<span class="st-left">' + fv.hearts + ' of ' + fv.goal + ' hearts</span> this month');
       return '<button type="button" class="st-pick st-chal st-auto' + (inIt || fv.wonBefore ? ' st-done' : '') + '" disabled><span class="st-name">Wedding favors: earn ' + fv.goal + ' hearts this month to enter</span><span class="st-pts">\uD83C\uDF81</span><span class="st-meta">' + meta + '</span></button>';
@@ -634,6 +637,9 @@
   function favorHtml(me) {
     var fv = (me.progress || {}).favors;
     if (!fv) return '';
+    if (fv.open === false) {
+      return '<div class="st-panel"><h2>\uD83C\uDF81 Wedding favors</h2><p>Starting ' + esc(fmtStamp(fv.opensAt)) + ', earn ' + fv.goal + ' hearts in a month and you\'re entered to win a little favor box. Hearts count from that day on.</p></div>';
+    }
     var pct = Math.min(100, fv.hearts / fv.goal * 100), inIt = fv.hearts >= fv.goal;
     var line = fv.wonBefore ? 'You already won a favor box. Thank you for being here! Your hearts still count everywhere else.'
       : inIt ? 'You\'re in this month\'s drawing! \uD83D\uDC90 Winner drawn on the 1st.'
