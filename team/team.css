@@ -538,3 +538,10 @@
 .st-give-panel h2, .st-give-panel p, .st-give-panel .st-give-big { color: #fff !important; }
 .st-give-panel .st-give-big { font-size: 2.2rem; margin: .3rem 0 .6rem; }
 @media (max-width: 820px) { .st-giving { grid-template-columns: 1fr; } }
+
+/* Coming soon block on the log page */
+.st-soon { margin-top: .6rem; padding: 1.4rem 1.2rem 1.2rem; border: 2px dashed var(--st-line); border-radius: 22px; background: #FBF6F7; display: grid; gap: 1.2rem; }
+.st-soon-head h2 { font-size: 1.5rem; margin: .6rem 0 .2rem; }
+.st-soon-head p { margin: 0; font-size: .95rem; color: var(--ink-soft); }
+.st-soon h3 { font-size: 1.15rem; margin: 0 0 .55rem; color: var(--ink-soft); }
+.st-soon .st-pick { background: transparent; border-style: dashed; }

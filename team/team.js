@@ -127,6 +127,8 @@
 
   /* ---------- copy for caps ---------- */
   function capText(t) {
+    if (t.capGroup === 'good') return 'Shared: 4 good deeds a month';
+    if (t.capGroup === 'creator') return 'Shared: 5 posts or videos a month';
     var each = t.unit === 'count' ? 'each' : '';
     if (t.period === 'once') return 'Once';
     if (t.period === 'week') return 'Up to ' + t.max + ' a week';
@@ -350,25 +352,38 @@
 
   function renderPicker(state) {
     var body = $('#st-log-body');
-    var groups = {}, order = [];
-    state.tasks.forEach(function (t) { if (!groups[t.section]) { groups[t.section] = []; order.push(t.section); } groups[t.section].push(t); });
+    // Open tasks first (in sheet order, with "Something good" right after the challenges); anything not open yet goes under "Coming soon".
+    var groups = {}, order = [], soon = {}, soonOrder = [];
+    state.tasks.forEach(function (t) {
+      var g = t.active ? groups : soon, o = t.active ? order : soonOrder;
+      if (!g[t.section]) { g[t.section] = []; o.push(t.section); }
+      g[t.section].push(t);
+    });
+    var gi = order.indexOf('Something good');
+    if (gi > 0) { order.splice(gi, 1); order.splice(order[0] === 'Challenges' ? 1 : 0, 0, 'Something good'); }
+    function card(t) {
+      var left = state.me.remaining[t.id];
+      var done = left === 0;
+      var meta = t.kind ? challengeMeta(t, done) : !t.active ? esc(t.opens || 'Opens later') :
+        done ? '<span class="st-left">✓ ' + (t.period === 'once' || t.period === 'total' ? 'Done!' : 'Maxed ' + periodWord(t.period)) + '</span>' :
+        esc(capText(t)) + (left != null && t.period !== 'once' ? ' &middot; <span class="st-left">' + left + ' left</span>' : '');
+      return '<button type="button" class="st-pick' + (done ? ' st-done' : '') + (t.kind ? ' st-chal' : '') + '" data-task="' + esc(t.id) + '"' + (!t.active || done ? ' disabled' : '') + '>' +
+        '<span class="st-name">' + esc(t.label) + '</span><span class="st-pts">' + esc(ptsText(t)) + '</span><span class="st-meta">' + meta + '</span></button>';
+    }
     var html = '<div class="st-picker">';
     order.forEach(function (sec) {
-      var open = groups[sec].filter(function (t) { return t.active; });
-      var later = groups[sec].filter(function (t) { return !t.active; });
       var secTitle = sec === 'Challenges' ? 'Today\'s challenges' : sec;
-      html += '<div class="st-pick-group' + (sec === 'Challenges' ? ' st-chal-group' : '') + '"><h2><span aria-hidden="true">' + (SECTION_EMOJI[sec] || '♥') + '</span>' + esc(secTitle) + '</h2><div class="st-pick-grid">';
-      open.concat(later).forEach(function (t) {
-        var left = state.me.remaining[t.id];
-        var done = left === 0;
-        var meta = t.kind ? challengeMeta(t, done) : !t.active ? esc(t.opens || 'Opens later') :
-          done ? '<span class="st-left">✓ ' + (t.period === 'once' || t.period === 'total' ? 'Done!' : 'Maxed ' + periodWord(t.period)) + '</span>' :
-          esc(capText(t)) + (left != null && t.period !== 'once' ? ' &middot; <span class="st-left">' + left + ' left</span>' : '');
-        html += '<button type="button" class="st-pick' + (done ? ' st-done' : '') + (t.kind ? ' st-chal' : '') + '" data-task="' + esc(t.id) + '"' + (!t.active || done ? ' disabled' : '') + '>' +
-          '<span class="st-name">' + esc(t.label) + '</span><span class="st-pts">' + esc(ptsText(t)) + '</span><span class="st-meta">' + meta + '</span></button>';
-      });
-      html += '</div></div>';
+      html += '<div class="st-pick-group' + (sec === 'Challenges' ? ' st-chal-group' : '') + '"><h2><span aria-hidden="true">' + (SECTION_EMOJI[sec] || '♥') + '</span>' + esc(secTitle) + '</h2><div class="st-pick-grid">' +
+        groups[sec].map(card).join('') + '</div></div>';
     });
+    if (soonOrder.length) {
+      html += '<div class="st-soon"><div class="st-soon-head"><span class="st-badge st-soft">Coming soon</span><h2>Unlocks closer to launch</h2>' +
+        '<p>These open as early copies, preorders and launch day arrive. Watch the team account for the heads-up.</p></div>';
+      soonOrder.forEach(function (sec) {
+        html += '<div class="st-pick-group"><h3><span aria-hidden="true">' + (SECTION_EMOJI[sec] || '♥') + '</span> ' + esc(sec) + '</h3><div class="st-pick-grid">' + soon[sec].map(card).join('') + '</div></div>';
+      });
+      html += '</div>';
+    }
     html += '</div>';
     body.innerHTML = html;
     $all('.st-pick[data-task]', body).forEach(function (b) {
@@ -408,7 +423,8 @@
     if (needsLink) {
       html += '<div class="st-field"><label for="lg-link">Link' + (t.needs === 'link' ? '' : ' <span class="st-hint">(optional if you added a picture)</span>') + '</label><input id="lg-link" name="link" type="url" inputmode="url" placeholder="https://"></div>';
     }
-    html += '<div class="st-field"><label for="lg-note">Anything we should know? <span class="st-hint">(optional)</span></label><textarea id="lg-note" name="note" maxlength="300"></textarea></div>' +
+    html += (t.needs === 'note' ? '<div class="st-field"><label for="lg-note">Tell us what you did <span class="st-hint">(a sentence or two, no names)</span></label><textarea id="lg-note" name="note" maxlength="300" placeholder="I paid for the coffee of the person behind me..."></textarea></div>'
+        : '<div class="st-field"><label for="lg-note">Anything we should know? <span class="st-hint">(optional)</span></label><textarea id="lg-note" name="note" maxlength="300"></textarea></div>') +
       '<div class="st-msg" id="lg-msg"></div>' +
       '<button class="st-btn st-wide" type="submit"><span class="st-spinner"></span>Add my hearts</button>' +
       '<p class="st-fine" style="text-align:center">Most hearts appear right away. Lucy\'s team spot-checks posts and in-person claims.</p>' +
@@ -450,6 +466,7 @@
       var loc = f.location ? f.location.value.trim() : '';
       var count = f.count ? parseInt(f.count.value, 10) : 1;
       if (t.unit === 'count' && (!count || count < 1)) { showMsg(m, 'How many did you do?'); return; }
+      if (t.needs === 'note' && f.note.value.trim().length < 15) { showMsg(m, 'Tell us a little about what you did (a sentence or two).'); f.note.focus(); return; }
       if (needsLoc && !loc) { showMsg(m, 'Add the name of the place.'); f.location.focus(); return; }
       if (t.needs === 'link' && !link) { showMsg(m, 'Paste the link to your post.'); f.link.focus(); return; }
       if (t.needs === 'screenshot' && !file) { showMsg(m, 'Add a screenshot first.'); return; }
