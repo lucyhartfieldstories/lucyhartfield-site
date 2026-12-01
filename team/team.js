@@ -23,24 +23,46 @@
   function plural(n, word) { return n + ' ' + word + (n === 1 ? '' : 's'); }
   function hearts(n) { return plural(n, 'heart'); }
 
+  // Apps Script sleeps when idle, so the first request can take 20-30s.
+  // Read-only calls retry once on a timeout; writes (log, rsvp) never auto-retry
+  // so nothing gets submitted twice.
+  var RETRYABLE = { me: 1, resend: 0 };
+  function fetchJson(url, opts, ms) {
+    var ctl = window.AbortController ? new AbortController() : null;
+    var timer = ctl ? setTimeout(function () { ctl.abort(); }, ms) : null;
+    if (ctl) opts.signal = ctl.signal;
+    return fetch(url, opts)
+      .then(function (r) { if (timer) clearTimeout(timer); return r.json(); }, function (e) { if (timer) clearTimeout(timer); throw e; });
+  }
+  function wakeNotice(on) {
+    var n = document.getElementById('st-wake');
+    if (on && !n) {
+      n = document.createElement('p'); n.id = 'st-wake'; n.className = 'st-fine'; n.setAttribute('role', 'status');
+      n.style.cssText = 'text-align:center;margin:.75rem 0';
+      n.textContent = 'Waking up the team server. This can take a few extra seconds\u2026';
+      var host = document.querySelector('#st-log, #st-seat, main'); if (host) host.insertBefore(n, host.firstChild);
+    } else if (!on && n) n.remove();
+  }
   function api(action, payload) {
     if (!API_URL) return Promise.resolve({ ok: false, error: 'The street team opens very soon. Join the newsletter and you\'ll be the first to know!' });
-    var body = Object.assign({ action: action }, payload || {});
-    var ctl = window.AbortController ? new AbortController() : null;
-    var timer = ctl ? setTimeout(function () { ctl.abort(); }, action === 'log' ? 60000 : 25000) : null;
-    return fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), redirect: 'follow', signal: ctl ? ctl.signal : undefined })
-      .then(function (r) { if (timer) clearTimeout(timer); return r; }, function (e) { if (timer) clearTimeout(timer); throw e; })
-      .then(function (r) { return r.json(); })
-      .catch(function () { return { ok: false, error: 'We couldn\'t reach the team server. Check your connection and try again.' }; });
+    var body = JSON.stringify(Object.assign({ action: action }, payload || {}));
+    var opts = function () { return { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body, redirect: 'follow' }; };
+    var fail = { ok: false, error: 'The team server is taking longer than usual. Give it a moment and try again.' };
+    var first = fetchJson(API_URL, opts(), action === 'log' ? 60000 : 25000);
+    if (!RETRYABLE[action]) return first.catch(function () { return fail; });
+    return first.catch(function () {
+      wakeNotice(true);
+      return fetchJson(API_URL, opts(), 45000).then(function (r) { wakeNotice(false); return r; }, function () { wakeNotice(false); return fail; });
+    });
   }
   function apiGet(action) {
     if (!API_URL) return Promise.resolve({ ok: false });
     var sep = API_URL.indexOf('?') === -1 ? '?' : '&';
-    return fetch(API_URL + sep + 'action=' + encodeURIComponent(action), { redirect: 'follow' })
-      .then(function (r) { return r.json(); })
+    var url = API_URL + sep + 'action=' + encodeURIComponent(action);
+    return fetchJson(url, { redirect: 'follow' }, 25000)
+      .catch(function () { return fetchJson(url, { redirect: 'follow' }, 45000); })
       .catch(function () { return { ok: false }; });
   }
-
   function showMsg(el, text, kind) {
     if (!el) return;
     el.textContent = text;
