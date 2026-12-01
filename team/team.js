@@ -3,7 +3,7 @@
   'use strict';
 
   // Paste the Apps Script web app URL here (ends in /exec).
-  var API_URL = 'https://script.google.com/macros/s/AKfycbwqW__-PaqhaWNIA6i6AVlDApn_Yb33G2SkgE4ihE0B3BZXkAx7OGRdHCAn9tNY9C9d/exec';
+  var API_URL = 'https://lucy-street-team.lucyhartfieldstories.workers.dev/api';
   var TEAM_HANDLE = 'lucyhartfieldteam';
   var ML_URL = 'https://assets.mailerlite.com/jsonp/2654190/forms/199364718873282166/subscribe';
 
