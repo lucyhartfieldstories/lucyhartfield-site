@@ -246,7 +246,7 @@
       if (back) { back.hidden = false; $('#st-wb-name').textContent = saved.firstName || 'friend'; }
     }
     var ref = store('lh_team_ref');
-    if (ref) { var rn = $('#st-ref-note'); if (rn) { rn.hidden = false; } }
+    if (ref) { var rn = $('#st-ref-note'); if (rn) { rn.hidden = false; } if (form.ref) form.ref.value = ref; }
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -265,8 +265,9 @@
         age18: form.age18.checked,
         agree: form.agree.checked,
         website: form.website.value,
-        ref: store('lh_team_ref') || ''
+        ref: (form.ref && form.ref.value.trim().toUpperCase()) || store('lh_team_ref') || ''
       };
+      if (data.ref && !/^[A-Z]{2,10}-\d{4}$/.test(data.ref)) { showMsg(msg, 'That friend code doesn\'t look quite right. It looks like CANDLE-1705. You can also leave it blank.'); form.ref.focus(); return; }
       if (!data.firstName) { showMsg(msg, 'Please add your first name.'); form.firstName.focus(); return; }
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(data.email)) { showMsg(msg, 'That email doesn\'t look quite right.'); form.email.focus(); return; }
       if (!data.age18) { showMsg(msg, 'The street team is for readers 18 and older.'); return; }
@@ -381,7 +382,7 @@
     });
   }
 
-  var SECTION_EMOJI = { 'Challenges': '🥂', 'Getting started': '🎀', 'Spreading the word': '📣', 'In-person shelves': '📚', 'Something good': '🌷', 'Early readers': '📖', 'Launch': '💍' };
+  var SECTION_EMOJI = { 'Challenges': '🥂', 'Getting started': '🎀', 'Spreading the word': '📣', 'In-person shelves': '📚', 'Something good': '🌷', 'Early readers': '📖', 'Launch': '💍', 'Reception extras': '🎬', 'Monthly bonuses': '🏆' };
 
 
   function challengeMeta(t, done) {
@@ -438,11 +439,37 @@
         : inIt ? '<span class="st-left">\u2713 You\'re in this month\'s drawing!</span>' : '<span class="st-left">' + fv.hearts + ' of ' + fv.goal + ' hearts</span> this month');
       return '<button type="button" class="st-pick st-chal st-auto' + (inIt || fv.wonBefore ? ' st-done' : '') + '" disabled><span class="st-name">Wedding favors: earn ' + fv.goal + ' hearts this month to enter</span><span class="st-pts">\uD83C\uDF81</span><span class="st-meta">' + meta + '</span></button>';
     }
+    function bonusCards() {
+      var bx = (state.me.progress || {}).bonuses;
+      if (!bx) return '';
+      function auto(name, pts, meta, done, href) {
+        var tag = href ? 'a' : 'button';
+        return '<' + tag + (href ? ' href="' + href + '"' : ' type="button" disabled') + ' class="st-pick st-chal st-auto' + (done ? ' st-done' : '') + '"><span class="st-name">' + name + '</span><span class="st-pts">' + pts + '</span><span class="st-meta">' + meta + '</span></' + tag + '>';
+      }
+      var out = '', bg = bx.bingo;
+      if (bg) {
+        var bm = bg.fullEarned ? '\u2713 Full card! Both bonuses earned' : bg.lineEarned ? '\u2713 Line earned &middot; ' + (25 - bg.marked) + ' squares to a full card' : bg.toLine + ' ' + (bg.toLine === 1 ? 'square' : 'squares') + ' from a line';
+        out += auto('Wedding Bingo: a line, then the full card', '+' + bg.lineBonus + ' / +' + bg.fullBonus, '<span class="st-chal-tag">Monthly</span> <span class="st-left">' + bm + '</span> &middot; see your card', bg.fullEarned, '/team/hearts/#bingo');
+      }
+      Object.keys(bx.sweeps || {}).forEach(function (k) {
+        var sw = bx.sweeps[k];
+        out += auto(esc(sw.section) + ' sweep: ' + sw.goal + ' different tasks this month', '+' + sw.bonus,
+          '<span class="st-chal-tag">Monthly</span> ' + (sw.earned ? '<span class="st-left">\u2713 Earned this month!</span>' : '<span class="st-left">' + Math.min(sw.done, sw.goal) + ' of ' + sw.goal + '</span> &middot; automatic'), sw.earned);
+      });
+      var ff = bx.four;
+      if (ff) out += auto('Four for four: hearts in 4 weeks in a row', '+' + ff.bonus, '<span class="st-chal-tag">Streak</span> ' + (ff.earnedThisWeek ? '<span class="st-left">\u2713 Earned this week!</span>' : '<span class="st-left">' + ff.weeks + ' of 4 weeks</span> &middot; automatic'), ff.earnedThisWeek);
+      var sq = bx.squad;
+      if (sq) out += auto('Plus-one squad: ' + sq.size + ' friends who each log ' + sq.tasks + ' tasks', '+' + sq.bonus, '<span class="st-chal-tag">Monthly</span> ' + (sq.earnedThisMonth ? '<span class="st-left">\u2713 Earned this month!</span>' : '<span class="st-left">' + sq.toNext + ' more active ' + (sq.toNext === 1 ? 'friend' : 'friends') + '</span> &middot; automatic'), sq.earnedThisMonth);
+      return out;
+    }
+    var bcards = bonusCards();
+    var ci = order.indexOf('Challenges');
+    if (bcards) { order.splice(ci + 1, 0, 'Monthly bonuses'); groups['Monthly bonuses'] = []; }
     var html = '<div class="st-picker">';
     order.forEach(function (sec) {
       var secTitle = sec === 'Challenges' ? 'Today\'s challenges' : sec;
       html += '<div class="st-pick-group' + (sec === 'Challenges' ? ' st-chal-group' : '') + '"><h2><span aria-hidden="true">' + (SECTION_EMOJI[sec] || '♥') + '</span>' + esc(secTitle) + '</h2><div class="st-pick-grid">' +
-        groups[sec].map(card).join('') + (sec === 'Challenges' ? monthCard() + favorCard() : '') + '</div></div>';
+        groups[sec].map(card).join('') + (sec === 'Challenges' ? monthCard() + favorCard() : '') + (sec === 'Monthly bonuses' ? bcards : '') + '</div></div>';
     });
     if (finished.length) {
       html += '<details class="st-finished"><summary><span class="st-badge st-gold">\u2713 ' + finished.length + ' finished</span> Tasks you\'ve completed for good</summary><div class="st-pick-grid">' +
@@ -718,6 +745,106 @@
       '<p class="st-fine" style="margin-top:.5rem">' + esc(line) + ' Resets on the 1st.</p></div>';
   }
 
+  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  function monthName(ym) { return MONTHS[(+String(ym).slice(5, 7) || 1) - 1]; }
+
+  function bingoHtml(me) {
+    var bg = ((me.progress || {}).bonuses || {}).bingo;
+    if (!bg) return '';
+    var status = bg.fullEarned ? '✓ Full card! You earned both bonuses this month.'
+      : bg.lineEarned ? '✓ Line earned (+' + bg.lineBonus + '). Fill every square for +' + bg.fullBonus + ' more.'
+      : bg.toLine + ' ' + (bg.toLine === 1 ? 'square' : 'squares') + ' from your first line (+' + bg.lineBonus + '). Fill the whole card for +' + bg.fullBonus + '.';
+    return '<div class="st-panel st-bingo-panel" id="bingo" style="margin-top:1.2rem"><h2>💍 Wedding Bingo &middot; ' + esc(monthName(bg.month)) + '</h2>' +
+      '<p>Squares fill in on their own as your hearts are approved. Same card for everyone, and it resets on the 1st.</p>' +
+      '<div class="st-bingo" role="list">' + bg.squares.map(function (q) {
+        return '<div role="listitem" class="st-bsq' + (q.free ? ' st-bfree' : q.done ? ' st-bon' : '') + '">' + (q.done && !q.free ? '<i aria-hidden="true">♥</i>' : '') +
+          '<span>' + (q.free ? 'Free' : esc(q.label).replace(/-/g, '\u2011')) + '</span>' + (q.done && !q.free ? '<em class="st-sr"> (done)</em>' : '') + '</div>';
+      }).join('') + '</div>' +
+      '<p class="st-ms-next" style="margin-top:.8rem"><strong>' + bg.marked + ' of 25 squares</strong> &middot; ' + esc(status) + '</p>' +
+      '<div class="st-share"><button type="button" class="st-btn st-small" id="st-bingo-dl">Download my card</button>' +
+      '<a class="st-btn st-small st-line" href="/team/log/?task=bingo_share">Shared it? Log +2</a></div></div>';
+  }
+
+  function bonusHtml(me) {
+    var bx = (me.progress || {}).bonuses;
+    if (!bx) return '';
+    var rows = [];
+    Object.keys(bx.sweeps || {}).forEach(function (k) {
+      var sw = bx.sweeps[k];
+      rows.push([sw.section + ' sweep', sw.earned ? '✓ Earned' : Math.min(sw.done, sw.goal) + ' of ' + sw.goal + ' tasks', '+' + sw.bonus]);
+    });
+    if (bx.four) rows.push(['Four for four', bx.four.earnedThisWeek ? '✓ Earned this week' : bx.four.weeks + ' of 4 weeks', '+' + bx.four.bonus]);
+    if (bx.squad) rows.push(['Plus-one squad', bx.squad.earnedThisMonth ? '✓ Earned this month' : bx.squad.toNext + ' more active ' + (bx.squad.toNext === 1 ? 'friend' : 'friends'), '+' + bx.squad.bonus]);
+    return '<div class="st-panel"><h2>🏆 Monthly bonuses</h2><p>Added on their own when you get there.</p><ul class="st-bonus-list">' +
+      rows.map(function (r) { return '<li><span>' + esc(r[0]) + '<small>' + esc(r[1]) + '</small></span><b>' + esc(r[2]) + '</b></li>'; }).join('') + '</ul>' +
+      '<p class="st-fine">Sweeps: ' + (bx.sweeps.sweep_good ? bx.sweeps.sweep_good.goal : 4) + ' different tasks in one category in a month. Four for four: at least one task each week. Plus-one squad: friends who joined with your link and logged ' + (bx.squad ? bx.squad.tasks : 3) + ' tasks each.</p></div>';
+  }
+
+  /* Draws the member's bingo card as a 1080x1350 image for sharing. */
+  function drawBingo(bg) {
+    var W = 1080, H = 1350, c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    var x = c.getContext('2d');
+    var C = { paper: '#FFF7F8', berry: '#8C2F4B', gold: '#C9A46A', ink: '#2A2440', soft: '#564E6B', cream: '#FFFBF5', line: '#EFC3CD', blush: '#F6D6DC', goldSoft: '#EBD9B8' };
+    function rr(px, py, w, h, r) { x.beginPath(); x.moveTo(px + r, py); x.arcTo(px + w, py, px + w, py + h, r); x.arcTo(px + w, py + h, px, py + h, r); x.arcTo(px, py + h, px, py, r); x.arcTo(px, py, px + w, py, r); x.closePath(); }
+    function wrap(text, maxW) {
+      var words = String(text).split(' '), lines = [], cur = '';
+      words.forEach(function (w) { var t = cur ? cur + ' ' + w : w; if (x.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; });
+      if (cur) lines.push(cur);
+      return lines;
+    }
+    x.fillStyle = C.paper; x.fillRect(0, 0, W, H);
+    x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+    x.fillStyle = C.gold; x.font = '700 22px Karla, sans-serif';
+    var kicker = 'LUCY HARTFIELD STREET TEAM'.split('').join(String.fromCharCode(8202));
+    x.fillText(kicker, W / 2, 82);
+    x.fillStyle = C.berry; x.font = '84px Gloock, Georgia, serif'; x.fillText('Wedding Bingo', W / 2, 178);
+    x.fillStyle = C.soft; x.font = '26px Karla, sans-serif';
+    x.fillText(monthName(bg.month) + ' · ' + bg.marked + ' of 25 squares' + (bg.fullEarned ? ' · Full card!' : bg.lineEarned ? ' · Bingo!' : ''), W / 2, 222);
+    var S = 180, G = 12, X0 = (W - (5 * S + 4 * G)) / 2, Y0 = 272;
+    bg.squares.forEach(function (q, i) {
+      var px = X0 + (i % 5) * (S + G), py = Y0 + Math.floor(i / 5) * (S + G);
+      rr(px + 1.5, py + 1.5, S - 3, S - 3, 18);
+      x.fillStyle = q.free ? C.berry : q.done ? C.blush : C.cream; x.fill();
+      x.lineWidth = 3; x.strokeStyle = q.free || q.done ? C.berry : C.line; x.stroke();
+      if (q.free) {
+        x.fillStyle = C.gold; x.font = '44px sans-serif'; x.fillText('♥', px + S / 2, py + 70);
+        x.fillStyle = C.cream; x.font = '36px Gloock, Georgia, serif'; x.fillText('Free', px + S / 2, py + 116);
+        x.fillStyle = C.goldSoft; x.font = '18px Karla, sans-serif'; x.fillText('On the house', px + S / 2, py + 144);
+        return;
+      }
+      x.fillStyle = C.ink; x.font = '700 21px Karla, sans-serif';
+      var lines = wrap(String(q.label).replace(/-/g, '\u2011'), S - 30), lh = 26, top = py + S / 2 - (lines.length * lh) / 2 + 19;
+      lines.forEach(function (l, k) { x.fillText(l, px + S / 2, top + k * lh); });
+      if (q.done) { x.save(); x.translate(px + S - 32, py + 34); x.rotate(0.2); x.fillStyle = C.berry; x.font = '40px sans-serif'; x.fillText('♥', 0, 12); x.restore(); }
+    });
+    x.fillStyle = C.berry; x.font = '700 24px Karla, sans-serif';
+    x.fillText('First line: +' + bg.lineBonus + ' hearts  ·  Full card: +' + bg.fullBonus + ' hearts', W / 2, 1270);
+    x.fillStyle = C.soft; x.font = '24px Karla, sans-serif'; x.fillText('lucyhartfield.com/team', W / 2, 1302);
+    return c;
+  }
+
+  function downloadBingo(bg, btn) {
+    var fontsReady = document.fonts && document.fonts.load ? Promise.all([document.fonts.load('84px Gloock'), document.fonts.load('700 21px Karla'), document.fonts.load('26px Karla')]).catch(function () {}) : Promise.resolve();
+    busy(btn, true);
+    fontsReady.then(function () {
+      var c = drawBingo(bg), name = 'lucy-wedding-bingo-' + bg.month + '.png';
+      c.toBlob(function (blob) {
+        busy(btn, false);
+        if (!blob) return;
+        var file = window.File ? new File([blob], name, { type: 'image/png' }) : null;
+        if (file && navigator.canShare && navigator.canShare({ files: [file] }) && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) {
+          navigator.share({ files: [file], title: 'My Wedding Bingo card' }).catch(function () {});
+          return;
+        }
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob); a.download = name;
+        document.body.appendChild(a); a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+      }, 'image/png');
+    });
+  }
+
   function renderDash(me) {
     var p = progressFor(me);
     var hist = me.logs.length ? me.logs.map(function (l) {
@@ -739,11 +866,12 @@
       '<div class="st-progress"><div class="st-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(p.pct) + '"><span id="st-barfill"></span></div><p>' + esc(p.text) + '</p></div>' +
       '<div class="st-stats"><div><strong>#' + me.rank + '</strong><span>of ' + me.members + '</span></div><div><strong>' + me.referrals.credited + '</strong><span>plus-ones</span></div><div data-deadline="' + nextDeadline(me.deadlines) + '" data-closed="Done"><strong data-left>&nbsp;</strong><span>to ' + DEADLINE_NAMES[nextDeadline(me.deadlines)] + '</span></div></div>' +
       '<div class="actions" style="justify-content:center;margin-top:1.3rem"><a class="st-btn" href="/team/log/">Log hearts</a></div></div>' +
+      bingoHtml(me) +
       '<div style="margin-top:1.2rem">' + ladderHtml(me) + '</div>' +
       '<div class="st-panel" style="margin-top:1.2rem"><h2>Your hearts</h2><table class="st-history"><thead><tr><th>Date</th><th>Task</th><th style="text-align:right">Hearts</th></tr></thead><tbody>' + hist + '</tbody></table></div>' +
       '</div><div class="st-side-stack">' +
       '<div class="st-panel st-give-panel" id="st-give-panel" hidden></div>' +
-      monthHtml(me) + favorHtml(me) +
+      monthHtml(me) + bonusHtml(me) + favorHtml(me) +
       '<div class="st-panel" id="st-chal-panel"><h2>🥂 Today\'s challenges</h2><div class="st-skel"></div></div>' +
       '<div class="st-panel"><h2>Bring a plus-one</h2><p>Share your link. You earn hearts when a friend RSVPs and logs their first task. Each person can only be brought once.</p>' +
       '<div class="st-copy"><input readonly value="' + esc(me.member.refLink) + '" aria-label="Your plus-one link"><button type="button" class="st-btn st-small" id="st-copyref">Copy</button></div>' +
@@ -755,6 +883,9 @@
       '<div class="st-panel"><h2>The heart board</h2><p>Top guests who chose to be listed.</p><div id="st-board-mine"></div></div>' +
       '</div></div>';
     $('#st-copyref').addEventListener('click', function (e) { copyText(me.member.refLink, e.currentTarget); });
+    var bdl = $('#st-bingo-dl');
+    if (bdl) bdl.addEventListener('click', function () { downloadBingo(me.progress.bonuses.bingo, bdl); });
+    if (location.hash === '#bingo' && $('#bingo')) setTimeout(function () { $('#bingo').scrollIntoView({ behavior: 'smooth' }); }, 300);
     var sh = $('#st-shareref');
     if (sh) sh.addEventListener('click', function () { navigator.share({ title: 'Lucy Hartfield street team', text: shareText, url: me.member.refLink }).catch(function () {}); });
     var pub = $('#st-board-public'); if (pub) pub.closest('section').hidden = true;

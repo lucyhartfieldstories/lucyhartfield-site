@@ -568,3 +568,17 @@
   .st-apphead-grid { grid-template-columns: 1fr; }
   .st-apphead .sn.st-note { width: auto; max-width: 14.5rem; aspect-ratio: auto; margin: .6rem 0 0 .4rem; padding: 1.3rem .9rem .8rem; font-size: .9rem; }
 }
+
+/* Wedding Bingo */
+.st-bingo { display: grid; grid-template-columns: repeat(5, 1fr); gap: .4rem; margin-top: .8rem; }
+.st-bsq { position: relative; aspect-ratio: 1; background: var(--st-cream, #FFFBF5); border: 2px solid var(--st-line); border-radius: 10px; display: flex; align-items: center; justify-content: center; text-align: center; padding: .3rem; font-size: .68rem; line-height: 1.2; font-weight: 700; color: var(--ink); overflow: hidden; }
+.st-bsq.st-bon { background: var(--blush, #F6D6DC); border-color: var(--berry); }
+.st-bsq i { position: absolute; top: 2px; right: 5px; font-style: normal; color: var(--berry); font-size: .95rem; transform: rotate(12deg); }
+.st-bsq.st-bfree { background: var(--berry); border-color: var(--berry); color: #FFFBF5; font-family: 'Gloock', serif; font-weight: 400; font-size: 1rem; }
+.st-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+@media (min-width: 640px) { .st-bsq { font-size: .78rem; } }
+.st-bonus-list { list-style: none; padding: 0; margin: .6rem 0; display: grid; gap: .5rem; }
+.st-bonus-list li { display: flex; justify-content: space-between; align-items: center; gap: .8rem; padding: .55rem .7rem; border: 1px solid var(--st-line); border-radius: 12px; background: #fff; }
+.st-bonus-list small { display: block; color: var(--ink-soft); font-size: .82rem; }
+.st-bonus-list b { color: var(--berry); white-space: nowrap; }
+a.st-pick { text-decoration: none; color: inherit; }
