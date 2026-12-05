@@ -576,6 +576,12 @@
 .st-bsq i { position: absolute; top: 2px; right: 5px; font-style: normal; color: var(--berry); font-size: .95rem; transform: rotate(12deg); }
 .st-bsq.st-bfree { background: var(--berry); border-color: var(--berry); color: #FFFBF5; font-family: 'Gloock', serif; font-weight: 400; font-size: 1rem; }
 .st-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+@media (max-width: 639px) {
+  .st-bingo { gap: .3rem; }
+  .st-bsq { aspect-ratio: auto; min-height: 4.6rem; padding: .25rem .15rem; font-size: clamp(.5rem, 2.45vw, .66rem); line-height: 1.12; font-weight: 600; border-radius: 8px; padding: .2rem .1rem; overflow-wrap: normal; hyphens: manual; }
+  .st-bsq i { font-size: .75rem; top: 1px; right: 3px; }
+  .st-bsq.st-bfree { font-size: .9rem; }
+}
 @media (min-width: 640px) { .st-bsq { font-size: .78rem; } }
 .st-bonus-list { list-style: none; padding: 0; margin: .6rem 0; display: grid; gap: .5rem; }
 .st-bonus-list li { display: flex; justify-content: space-between; align-items: center; gap: .8rem; padding: .55rem .7rem; border: 1px solid var(--st-line); border-radius: 12px; background: #fff; }
