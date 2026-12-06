@@ -588,3 +588,4 @@
 .st-bonus-list small { display: block; color: var(--ink-soft); font-size: .82rem; }
 .st-bonus-list b { color: var(--berry); white-space: nowrap; }
 a.st-pick { text-decoration: none; color: inherit; }
+.st-ship-note { margin-top: .9rem; padding: .7rem .85rem; background: var(--st-cream, #FFFBF5); border: 1px dashed var(--st-line); border-radius: 12px; }

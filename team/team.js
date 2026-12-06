@@ -696,7 +696,8 @@
       steps.map(function (s) {
         return '<li class="' + s.cls + '"><span class="st-dot" aria-hidden="true">' + (s.cls === 'st-done' ? '✓' : s.cls === 'st-next' ? '♥' : '🔒') + '</span>' +
           '<div><strong>' + esc(s.name) + '</strong><span class="st-perk">' + esc(s.perks) + '</span></div><span class="st-stat">' + esc(s.status) + '</span></li>';
-      }).join('') + '</ol></div>';
+      }).join('') + '</ol>' +
+      '<p class="st-fine st-ship-note">\uD83D\uDC8C <strong>Nothing to claim yet.</strong> Postcards go out closer to launch, after the title and cover are revealed, and gift boxes ship once final seats are set. We\'ll email you for your mailing address when it\'s time. Anything you unlock is saved for good.</p></div>';
   }
 
 
