@@ -28,8 +28,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gloock&family=Karla:ital,wght@0,400;0,500;0,700;1,400&family=Parisienne&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css?v=16">
-<link rel="stylesheet" href="/team/team.css?v=32">
-<script src="/team/team.js?v=32" defer></script>
+<link rel="stylesheet" href="/team/team.css?v=33">
+<script src="/team/team.js?v=33" defer></script>
 </head>
 <body class="st-page" data-st="landing">
 <nav class="topnav" aria-label="Main">
@@ -107,6 +107,21 @@
         <li><h3>Climb the chart</h3><p>Watch your seat move up the heart board. The more you help, the closer you get to the head table.</p></li>
       </ol>
       <div class="st-ask"><span class="st-emoji" aria-hidden="true">&#128140;</span><p><strong>What I'm asking:</strong> nothing you don't want to do. Share the things that make you smile and help the book find its way onto real shelves. No task needs you to buy anything, and reviews earn hearts for being posted, never for the star rating.</p></div>
+    </div>
+  </section>
+
+  <section id="good" class="st-good-sec" hidden>
+    <div class="wrap">
+      <div class="st-good-head">
+        <div>
+          <p class="st-kicker">Something good</p>
+          <h2><span class="st-script">Good things</span> we've put into the world</h2>
+          <p class="st-intro">This wedding party isn't only about a book. Every kind thing you log on Lila's list lands here, and it keeps adding up.</p>
+        </div>
+        <p class="st-good-big"><strong id="st-good-total">0</strong><span>good things and counting</span></p>
+      </div>
+      <ul class="st-good-tiles" id="st-good-tiles"></ul>
+      <p class="st-good-reach" id="st-good-reach"></p>
     </div>
   </section>
 
@@ -219,7 +234,7 @@
 </ul></div>
 <div class="st-group"><div class="st-group-h"><h3><span aria-hidden="true">🎀</span> Getting started</h3></div>
 <p class="st-fine" style="margin:.35rem 0 .2rem">Quick wins for your first day.</p><ul class="st-tasks">
-<li class="st-task"><span class="st-box" aria-hidden="true"></span><span class="st-name">Follow Lucy on Instagram and TikTok</span><span class="st-pts">1<small>heart</small></span><span class="st-meta">Once</span></li>
+<li class="st-task"><span class="st-box" aria-hidden="true"></span><span class="st-name">Follow Lucy on Instagram or TikTok</span><span class="st-pts">1<small>heart</small></span><span class="st-meta">Once</span></li>
 <li class="st-task st-later"><span class="st-box" aria-hidden="true"></span><span class="st-name">Add the book to your Goodreads &quot;want to read&quot;<span class="st-later-tag">Opens once the book is on Goodreads</span></span><span class="st-pts">2<small>hearts</small></span><span class="st-meta">Once</span></li>
 <li class="st-task"><span class="st-box" aria-hidden="true"></span><span class="st-name">Say hi to the street team account</span><span class="st-pts">1<small>heart</small></span><span class="st-meta">Once</span></li>
 <li class="st-task"><span class="st-box" aria-hidden="true"></span><span class="st-name">Follow the street team account</span><span class="st-pts">1<small>heart</small></span><span class="st-meta">Once</span></li>
@@ -271,7 +286,7 @@
 <li class="st-task st-later"><span class="st-box" aria-hidden="true"></span><span class="st-name">Post on launch day<span class="st-later-tag">Opens on launch day</span></span><span class="st-pts">5<small>hearts</small></span><span class="st-meta">Once</span></li>
 <li class="st-task st-later"><span class="st-box" aria-hidden="true"></span><span class="st-name">Wedding week: post for a themed day<span class="st-later-tag">Opens on launch day</span></span><span class="st-pts">2<small>hearts</small></span><span class="st-meta">Up to 6</span></li>
 </ul></div>
-<div class="st-group"><div class="st-group-h"><h3><span aria-hidden="true">💌</span> Plus-ones</h3></div><ul class="st-tasks"><li class="st-task"><span class="st-box" aria-hidden="true"></span><span class="st-name">Bring a friend with your personal link</span><span class="st-pts">3<small>hearts each</small></span><span class="st-meta">Counted once they log their first task, plus <a href="#plus-ones">milestone bonuses</a> at 3, 5, 10, 25, 50, and 100.</span></li><li class="st-task"><span class="st-box" aria-hidden="true"></span><span class="st-name">RSVP to the team</span><span class="st-pts">2<small>hearts</small></span><span class="st-meta">Yours the second you join.</span></li></ul></div>
+<div class="st-group"><div class="st-group-h"><h3><span aria-hidden="true">💌</span> Plus-ones</h3></div><ul class="st-tasks"><li class="st-task"><span class="st-box" aria-hidden="true"></span><span class="st-name">Bring a friend with your personal link</span><span class="st-pts">10<small>hearts each</small></span><span class="st-meta">Counted once they log their first task, plus <a href="#plus-ones">milestone bonuses</a> at 3, 5, 10, 25, 50, and 100.</span></li><li class="st-task"><span class="st-box" aria-hidden="true"></span><span class="st-name">RSVP to the team</span><span class="st-pts">2<small>hearts</small></span><span class="st-meta">Yours the second you join.</span></li></ul></div>
         <div class="st-clip-foot">
           <p style="margin:0 0 .5rem">Hearts land the moment you log most tasks. Posts and in-person tasks get a quick spot-check after the fact, and anything that isn't genuine (fake links, recycled screenshots, bought followers) is removed.</p>
           <p style="margin:0">New tasks open as we get closer to launch. Limits reset Monday for weekly tasks and on the 1st for monthly ones.</p>
@@ -285,9 +300,9 @@
     <div class="wrap">
       <p class="st-kicker">Bring your people</p>
       <h2>Plus-one milestones</h2>
-      <p class="st-intro">Every friend you bring earns you 3 hearts once they log their first task. Hit a milestone and I'll add a bonus on top. The more people at this wedding, the better.</p>
+      <p class="st-intro">Every friend you bring earns you 10 hearts once they log their first task. Hit a milestone and I'll add a bonus on top. The more people at this wedding, the better.</p>
       <ol class="st-milestones">
-        <li><span class="st-ms-emoji" aria-hidden="true">&#128140;</span><span class="st-ms-n">3</span><span class="st-ms-l">plus-ones</span><strong>Party of four</strong><span class="st-ms-b">+5 bonus hearts</span><span class="st-ms-t">14 hearts total</span></li><li><span class="st-ms-emoji" aria-hidden="true">&#127869;&#65039;</span><span class="st-ms-n">5</span><span class="st-ms-l">plus-ones</span><strong>Table for six</strong><span class="st-ms-b">+10 bonus hearts</span><span class="st-ms-t">30 hearts total</span></li><li><span class="st-ms-emoji" aria-hidden="true">&#129681;</span><span class="st-ms-n">10</span><span class="st-ms-l">plus-ones</span><strong>Fill a row</strong><span class="st-ms-b">+25 bonus hearts</span><span class="st-ms-t">70 hearts total</span></li><li><span class="st-ms-emoji" aria-hidden="true">&#9962;</span><span class="st-ms-n">25</span><span class="st-ms-l">plus-ones</span><strong>Pack the pews</strong><span class="st-ms-b">+60 bonus hearts</span><span class="st-ms-t">175 hearts total</span></li><li><span class="st-ms-emoji" aria-hidden="true">&#127881;</span><span class="st-ms-n">50</span><span class="st-ms-l">plus-ones</span><strong>Fill the reception</strong><span class="st-ms-b">+125 bonus hearts</span><span class="st-ms-t">375 hearts total</span></li><li><span class="st-ms-emoji" aria-hidden="true">&#127984;</span><span class="st-ms-n">100</span><span class="st-ms-l">plus-ones</span><strong>Book the whole venue</strong><span class="st-ms-b">+250 bonus hearts</span><span class="st-ms-t">775 hearts total</span></li>
+        <li><span class="st-ms-emoji" aria-hidden="true">&#128140;</span><span class="st-ms-n">3</span><span class="st-ms-l">plus-ones</span><strong>Party of four</strong><span class="st-ms-b">+5 bonus hearts</span><span class="st-ms-t">35 hearts total</span></li><li><span class="st-ms-emoji" aria-hidden="true">&#127869;&#65039;</span><span class="st-ms-n">5</span><span class="st-ms-l">plus-ones</span><strong>Table for six</strong><span class="st-ms-b">+10 bonus hearts</span><span class="st-ms-t">65 hearts total</span></li><li><span class="st-ms-emoji" aria-hidden="true">&#129681;</span><span class="st-ms-n">10</span><span class="st-ms-l">plus-ones</span><strong>Fill a row</strong><span class="st-ms-b">+25 bonus hearts</span><span class="st-ms-t">140 hearts total</span></li><li><span class="st-ms-emoji" aria-hidden="true">&#9962;</span><span class="st-ms-n">25</span><span class="st-ms-l">plus-ones</span><strong>Pack the pews</strong><span class="st-ms-b">+60 bonus hearts</span><span class="st-ms-t">350 hearts total</span></li><li><span class="st-ms-emoji" aria-hidden="true">&#127881;</span><span class="st-ms-n">50</span><span class="st-ms-l">plus-ones</span><strong>Fill the reception</strong><span class="st-ms-b">+125 bonus hearts</span><span class="st-ms-t">725 hearts total</span></li><li><span class="st-ms-emoji" aria-hidden="true">&#127984;</span><span class="st-ms-n">100</span><span class="st-ms-l">plus-ones</span><strong>Book the whole venue</strong><span class="st-ms-b">+250 bonus hearts</span><span class="st-ms-t">1,475 hearts total</span></li>
       </ol>
       <p class="st-tablenote">Your personal link is on your <a href="/team/hearts/">My seat</a> page. Each person can only be brought once, and plus-ones count after their first task. Bonuses for made-up or duplicate accounts get removed, along with the hearts that came with them.</p>
     </div>
@@ -403,7 +418,7 @@
         <details><summary>How fast do my hearts show up?</summary><div><p>Most of them, instantly. Posts and in-person tasks are spot-checked afterward, and if something doesn't check out, those hearts come back off. If we ever have a question, we'll email you before doing anything.</p></div></details>
         <details><summary>Do I have to buy the book?</summary><div><p>Never. Every task can be done for free, preorders have a free option worth the same hearts, and the launch shelfie only needs a photo, not a purchase.</p></div></details>
         <details><summary>Do reviews have to be positive?</summary><div><p>No. Reviews earn hearts for being posted and honest, whatever the stars say. Please don't feel any pressure there.</p></div></details>
-        <details><summary>How does the plus-one link work?</summary><div><p>You get a personal link. When a friend RSVPs with it and logs their first task, you get 3 hearts. Each person can only be brought once, and you can't bring yourself (nice try).</p></div></details>
+        <details><summary>How does the plus-one link work?</summary><div><p>You get a personal link. When a friend RSVPs with it and logs their first task, you get 10 hearts. Each person can only be brought once, and you can't bring yourself (nice try).</p></div></details>
         <details><summary>What counts as genuine?</summary><div><p>Real posts from real accounts. Each link and each screenshot can only earn hearts once, and limits keep things fair for people with busy weeks. Accounts that game the system are removed from the team and the drawing.</p></div></details>
         <details><summary>Can I join from outside the US?</summary><div><p>Yes, please! Everyone can earn hearts and climb the seating chart. Physical gifts ship within the US, and I'll find a digital thank-you for anyone farther away.</p></div></details>
         <details><summary>What's the Save the Date deadline?</summary><div><p>It's the day names get locked in for the book, just before the final files go to the printer. Whoever holds the top 25 that day gets their name printed in the book, and the top 5 get a page of their own. After that, Save Your Seat keeps going until two weeks after launch, so there's still everything else to play for.</p></div></details>

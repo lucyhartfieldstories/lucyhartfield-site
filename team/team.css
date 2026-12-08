@@ -589,3 +589,39 @@
 .st-bonus-list b { color: var(--berry); white-space: nowrap; }
 a.st-pick { text-decoration: none; color: inherit; }
 .st-ship-note { margin-top: .9rem; padding: .7rem .85rem; background: var(--st-cream, #FFFBF5); border: 1px dashed var(--st-line); border-radius: 12px; }
+
+/* Multiple screenshots on the log form */
+.st-shots { display: flex; flex-wrap: wrap; gap: .6rem; }
+.st-shots:not(:empty) { margin-bottom: .7rem; }
+.st-shot { position: relative; width: 4.6rem; height: 4.6rem; border-radius: 12px; overflow: hidden; border: 1px solid var(--st-line); background: #FFF0F3; }
+.st-shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.st-shot button { position: absolute; top: .2rem; right: .2rem; width: 1.6rem; height: 1.6rem; border-radius: 50%; border: 0; background: rgba(42, 36, 64, .8); color: #fff; font: 700 1.05rem/1 var(--body); cursor: pointer; display: grid; place-items: center; padding: 0; }
+.st-shot-busy { display: grid; place-items: center; text-align: center; font-size: .72rem; color: var(--ink-soft); padding: .3rem; }
+.st-drop[hidden] { display: none; }
+#lg-shot-note { margin: .5rem 0 0; }
+
+/* "Good things we've put into the world" */
+.st-good-sec { background: var(--st-cream); border-top: 1px solid var(--st-gold-soft); border-bottom: 1px solid var(--st-gold-soft); }
+.st-good-head { display: grid; grid-template-columns: 1.3fr .7fr; gap: 1.5rem 3rem; align-items: end; }
+.st-good-head h2 .st-script { display: block; font-size: 1.35em; line-height: 1; margin-bottom: .1rem; }
+.st-good-head .st-intro { margin-bottom: 0; }
+.st-good-big { margin: 0; text-align: right; }
+.st-good-big strong { display: block; font: 400 clamp(4rem, 11vw, 6.5rem)/.9 var(--display); color: var(--berry); }
+.st-good-big span { color: var(--ink-soft); font-weight: 500; }
+.st-good-tiles { list-style: none; padding: 0; margin: 2.2rem 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+.st-good-tiles li { background: #fff; border: 1px solid #F3D3DA; border-radius: 18px; padding: 1.1rem 1.2rem; }
+.st-good-tiles strong { display: block; font: 400 2.4rem/1 var(--display); color: var(--berry-deep); }
+.st-good-tiles span { display: block; margin-top: .35rem; color: var(--ink-soft); font-size: .98rem; }
+.st-good-reach { text-align: center; margin: 1.6rem 0 0; font-weight: 500; color: var(--ink); }
+.st-good-reach:empty { display: none; }
+@media (max-width: 820px) {
+  .st-good-head { grid-template-columns: 1fr; }
+  .st-good-big { text-align: left; }
+  .st-good-tiles { grid-template-columns: repeat(2, 1fr); }
+}
+/* One-line version on My seat */
+.st-good-strip { display: flex; gap: .8rem; align-items: flex-start; background: var(--st-cream); border: 1px solid var(--st-gold-soft); border-radius: 16px; padding: .85rem 1.1rem; margin: 0 0 1.2rem; }
+.st-good-strip[hidden] { display: none; }
+.st-good-strip p { margin: 0; font-size: .95rem; color: var(--ink-soft); }
+.st-good-strip strong { color: var(--ink); }
+.st-good-heart { color: var(--berry); font-size: 1.2rem; line-height: 1.2; }

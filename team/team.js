@@ -115,6 +115,33 @@
   function saveCreds(c) { store('lh_team', c); }
   function signOut() { var c = creds(); if (c) store('lh_me_' + c.code, null); store('lh_team', null); location.reload(); }
 
+  var MAX_SHOTS = 7; // screenshots per log on "how many" tasks (the server checks this too)
+
+  /* ---------- times written in Central, shown in the reader's own time zone ---------- */
+  function localizeTimes(text) {
+    text = String(text || '');
+    if (!/ Central\b/.test(text) || !window.Intl) return text;
+    var diff;
+    try {
+      var now = new Date();
+      var wall = function (tz) {
+        var p = new Intl.DateTimeFormat('en-US', { timeZone: tz, hour12: false, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(now);
+        var g = function (k) { return +(p.filter(function (x) { return x.type === k; })[0] || {}).value; };
+        return Date.UTC(g('year'), g('month') - 1, g('day'), g('hour') % 24, g('minute'));
+      };
+      diff = Math.round((wall(Intl.DateTimeFormat().resolvedOptions().timeZone) - wall('America/Chicago')) / 60000);
+    } catch (e) { return text; }
+    if (!diff) return text;
+    return text.replace(/((?:\d{1,2}(?::\d{2})? ?[ap]\.m\.(?:,? (?:and )?)?)+) Central\b/g, function (all, times) {
+      return times.replace(/(\d{1,2})(?::(\d{2}))? ?([ap])\.m\./g, function (x, h, mm, ap) {
+        var mins = ((+h % 12) + (ap === 'p' ? 12 : 0)) * 60 + (+mm || 0) + diff;
+        mins = ((mins % 1440) + 1440) % 1440;
+        var H = Math.floor(mins / 60), M = mins % 60, h12 = H % 12 || 12;
+        return h12 + (M ? ':' + (M < 10 ? '0' : '') + M : '') + ' ' + (H < 12 ? 'a.m.' : 'p.m.');
+      }) + ' your time';
+    });
+  }
+
   /* ---------- image compression (also strips EXIF/GPS) ---------- */
   function compressImage(file) {
     return new Promise(function (resolve, reject) {
@@ -198,6 +225,30 @@
   }
 
 
+  /* ---------- "Good we've put into the world" tally ---------- */
+  function renderGood(g) {
+    if (!g || !g.acts) return;
+    var tiles = g.tiles.filter(function (x) { return x.value > 0; });
+    var reach = g.countries > 1 ? 'From a wedding party in ' + plural(g.countries, 'country').replace('countrys', 'countries') + (g.states ? ' and ' + plural(g.states, 'state') : '') + '.' : '';
+    var sec = $('#good');
+    if (sec) {
+      sec.hidden = false;
+      countUp($('#st-good-total'), g.acts);
+      $('#st-good-tiles').innerHTML = tiles.map(function (x) {
+        return '<li><strong>' + x.value.toLocaleString('en-US') + '</strong><span>' + esc(x.label) + '</span></li>';
+      }).join('');
+      $('#st-good-reach').textContent = reach;
+    }
+    var strip = $('#st-good-strip');
+    if (strip) {
+      var top = g.tiles.filter(function (x) { return x.value > 0 && x.id !== 'other'; }).sort(function (a, b) { return b.value - a.value; }).slice(0, 2);
+      strip.hidden = false;
+      strip.innerHTML = '<span class="st-good-heart" aria-hidden="true">♥</span><p><strong>Together we\'ve put ' + g.acts.toLocaleString('en-US') + ' good things into the world.</strong> ' +
+        top.map(function (x) { return x.value.toLocaleString('en-US') + ' ' + esc(x.label); }).join(' &middot; ') +
+        ' &middot; <a href="/team/#good">See it all</a></p>';
+    }
+  }
+
   /* ---------- giving week (team-wide donation meter) ---------- */
   function renderGiving(g) {
     if (!g) return;
@@ -237,6 +288,7 @@
       if (!t || !t.ok) return;
       fillCountdowns(t.deadlines);
       renderGiving(t.giving);
+      renderGood(t.good);
       t.tasks.forEach(function (x) { if (x.kind) $all('[data-challenge="' + x.kind + '"]').forEach(function (el) { el.textContent = 'Right now: ' + x.label; }); });
     });
     var msg = $('#st-rsvp-msg');
@@ -505,7 +557,7 @@
     var html = '<div class="st-sheet">' +
       '<button type="button" class="st-linkbtn" id="st-back" style="padding-left:0;margin-bottom:.6rem">← Back to the to-do list</button>' +
       '<div class="st-sheet-top"><h2>' + esc(t.label) + '</h2><span class="st-pts">' + esc(ptsText(t)) + '</span></div>' +
-      (t.help ? '<p class="st-help">' + esc(t.help) + '</p>' : '') +
+      (t.help ? '<p class="st-help">' + esc(localizeTimes(t.help)) + '</p>' : '') +
       '<form class="st-form" id="st-log-form" novalidate>';
     if (t.unit === 'count') {
       html += '<div class="st-field"><label for="lg-count">' + (t.id === 'volunteer_hours' ? 'How many hours?' : 'How many?') + ' <span class="st-hint">(' + esc(capText(t)) + (left != null ? ', ' + left + ' left' : '') + ')</span></label>' +
@@ -517,9 +569,11 @@
         : '<div class="st-field"><label for="lg-loc">Name of the place <span class="st-hint">(the place and the city)</span></label><input id="lg-loc" name="location" type="text" maxlength="120" placeholder="Example: Pages &amp; Co, Duluth"></div>';
     }
     if (needsShot) {
-      html += '<div class="st-field"><span class="st-legend">' + (t.needs === 'link_or_screenshot' ? 'Screenshot <span class="st-hint">(or add a link below)</span>' : 'Photo or screenshot') + '</span>' +
-        '<label class="st-drop" id="lg-drop"><input type="file" accept="image/*" id="lg-file"><span class="st-emoji" aria-hidden="true">📸</span><strong>Tap to add a picture</strong><small>We shrink it and remove location data before it uploads.</small></label>' +
-        '<div class="st-preview" id="lg-prev"><img alt="" id="lg-prev-img"><span id="lg-prev-txt"></span><button type="button" class="st-linkbtn" id="lg-clear">Remove</button></div></div>';
+      var multi = t.unit === 'count' && maxCount > 1;
+      html += '<div class="st-field"><span class="st-legend">' + (t.needs === 'link_or_screenshot' ? 'Screenshot <span class="st-hint">(or add a link below)</span>' : multi ? 'Screenshots <span class="st-hint">(one per item if you can, up to ' + Math.min(MAX_SHOTS, maxCount) + ')</span>' : 'Photo or screenshot') + '</span>' +
+        '<div class="st-shots" id="lg-shots"></div>' +
+        '<label class="st-drop" id="lg-drop"><input type="file" accept="image/*" id="lg-file"' + (multi ? ' multiple' : '') + '><span class="st-emoji" aria-hidden="true">📸</span><strong id="lg-drop-t">' + (multi ? 'Tap to add pictures' : 'Tap to add a picture') + '</strong><small>' + (multi ? 'You can pick several at once. ' : '') + 'We shrink them and remove location data before they upload.</small></label>' +
+        '<p class="st-fine" id="lg-shot-note" hidden></p></div>';
     }
     if (needsLink) {
       html += '<div class="st-field"><label for="lg-link">Link' + (t.needs === 'link' ? '' : ' <span class="st-hint">(optional if you added a picture)</span>') + '</label><input id="lg-link" name="link" type="url" inputmode="url" placeholder="https://"></div>';
@@ -533,32 +587,53 @@
     body.innerHTML = html;
     $('#st-back').addEventListener('click', function () { renderPicker(state); });
 
-    var f = $('#st-log-form'), m = $('#lg-msg'), file = null;
+    var f = $('#st-log-form'), m = $('#lg-msg'), shots = [], busyShots = 0;
+    var shotCap = function () { return t.unit === 'count' ? Math.min(MAX_SHOTS, maxCount) : 1; };
     $all('[data-step]', f).forEach(function (b) {
       b.addEventListener('click', function () {
         var inp = f.count, v = Math.max(1, Math.min(maxCount, (parseInt(inp.value, 10) || 1) + Number(b.getAttribute('data-step'))));
         inp.value = v;
+        if (fileInp) drawShots();
       });
     });
     var fileInp = $('#lg-file');
+    function drawShots() {
+      var box = $('#lg-shots'), cap = shotCap(), multi = cap > 1;
+      box.innerHTML = shots.map(function (s, i) {
+        return '<div class="st-shot"><img alt="Screenshot ' + (i + 1) + '" src="' + s.preview + '"><button type="button" data-rm="' + i + '" aria-label="Remove screenshot ' + (i + 1) + '">×</button></div>';
+      }).join('') + (busyShots ? '<div class="st-shot st-shot-busy"><span>Getting ' + (busyShots === 1 ? 'it' : 'them') + ' ready…</span></div>' : '');
+      $all('[data-rm]', box).forEach(function (b) {
+        b.addEventListener('click', function () { shots.splice(Number(b.getAttribute('data-rm')), 1); drawShots(); });
+      });
+      var full = shots.length + busyShots >= cap;
+      $('#lg-drop').hidden = full;
+      $('#lg-drop-t').textContent = shots.length ? (multi ? '+ Add another' : 'Swap picture') : (multi ? 'Tap to add pictures' : 'Tap to add a picture');
+      var note = $('#lg-shot-note');
+      note.hidden = !multi || !shots.length;
+      note.textContent = plural(shots.length, 'screenshot') + ' added' + (full ? '. That\'s the most for this one.' : '.');
+    }
     if (fileInp) {
       var drop = $('#lg-drop');
       ['dragenter', 'dragover'].forEach(function (ev) { drop.addEventListener(ev, function () { drop.classList.add('st-over'); }); });
       ['dragleave', 'drop'].forEach(function (ev) { drop.addEventListener(ev, function () { drop.classList.remove('st-over'); }); });
       fileInp.addEventListener('change', function () {
-        var fl = fileInp.files && fileInp.files[0];
-        if (!fl) return;
+        var list = Array.prototype.slice.call(fileInp.files || []);
+        fileInp.value = '';
+        if (!list.length) return;
         hideMsg(m);
-        $('#lg-prev-txt').textContent = 'Getting it ready…';
-        $('#lg-prev').classList.add('st-show');
-        compressImage(fl).then(function (img) {
-          file = img;
-          $('#lg-prev-img').src = img.preview;
-          $('#lg-prev-txt').textContent = fl.name.length > 28 ? fl.name.slice(0, 25) + '…' : fl.name;
-        }, function (err) { file = null; $('#lg-prev').classList.remove('st-show'); showMsg(m, err.message); });
+        var cap = shotCap();
+        if (cap === 1) shots = [];
+        var room = cap - shots.length - busyShots;
+        if (list.length > room) { showMsg(m, room > 0 ? 'Only ' + room + ' more will fit, so we added the first ' + room + '.' : 'That\'s the most screenshots for this one.'); list = list.slice(0, Math.max(0, room)); }
+        busyShots += list.length;
+        drawShots();
+        list.forEach(function (fl) {
+          compressImage(fl).then(function (img) { busyShots--; shots.push(img); drawShots(); },
+            function (err) { busyShots--; drawShots(); showMsg(m, err.message); });
+        });
       });
-      $('#lg-clear').addEventListener('click', function () { file = null; fileInp.value = ''; $('#lg-prev').classList.remove('st-show'); });
     }
+    if (f.count) f.count.addEventListener('input', function () { if (fileInp) drawShots(); });
 
     f.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -570,13 +645,15 @@
       if (t.needs === 'note' && f.note.value.trim().length < 15) { showMsg(m, 'Tell us a little about what you did (a sentence or two).'); f.note.focus(); return; }
       if (needsLoc && !loc) { showMsg(m, 'Add the name of the place.'); f.location.focus(); return; }
       if (t.needs === 'link' && !link) { showMsg(m, 'Paste the link to your post.'); f.link.focus(); return; }
-      if (t.needs === 'screenshot' && !file) { showMsg(m, 'Add a screenshot first.'); return; }
-      if ((t.needs === 'link_or_screenshot' || needsLoc) && !link && !file) { showMsg(m, 'Add a picture or a link.'); return; }
+      if (busyShots) { showMsg(m, 'One sec, your pictures are still getting ready.'); return; }
+      if (t.needs === 'screenshot' && !shots.length) { showMsg(m, 'Add a screenshot first.'); return; }
+      if ((t.needs === 'link_or_screenshot' || needsLoc) && !link && !shots.length) { showMsg(m, 'Add a picture or a link.'); return; }
+      if (t.unit === 'count' && shots.length > count) { showMsg(m, 'You added ' + shots.length + ' screenshots for ' + count + '. Remove one, or raise the number.'); return; }
       if (link && !/^https?:\/\//i.test(link)) link = 'https://' + link;
       var btn = $('button[type=submit]', f);
       busy(btn, true);
       api('log', { email: state.c.email, code: state.c.code, taskId: t.id, count: count, link: link, location: loc, note: f.note.value.trim(),
-        file: file ? { mime: file.mime, data: file.data } : null }).then(function (res) {
+        files: shots.map(function (x) { return { mime: x.mime, data: x.data }; }) }).then(function (res) {
         busy(btn, false);
         if (!res.ok) { showMsg(m, res.error); return; }
         renderSuccess(state, t, res);
@@ -624,7 +701,7 @@
         $('#st-total').textContent = '♥ ' + me.hearts;
         try { renderDash(me); } catch (err) { $('#st-dash').innerHTML = '<p class="st-empty">We couldn\'t show your seat just now. <a href="">Refresh</a> to try again.</p>'; if (window.console) console.error(err); return; }
         boardP.then(function (b) { renderBoard(b, me); });
-        tasksP.then(function (t) { renderChallengePanel(t, me); if (t && t.ok) renderGiving(t.giving); });
+        tasksP.then(function (t) { renderChallengePanel(t, me); if (t && t.ok) { renderGiving(t.giving); renderGood(t.good); } });
       });
     });
   }
@@ -715,7 +792,7 @@
       '<div class="st-bar" style="height:.6rem;background:#fff;border:1px solid var(--st-line);border-radius:999px;overflow:hidden"><span style="display:block;height:100%;width:' + pct + '%;background:linear-gradient(90deg,var(--st-rose),var(--berry))"></span></div>' +
       '<ul class="st-ms-chips">' + list.map(function (m) {
         return '<li class="' + (m.reached ? 'st-got' : '') + '" title="' + esc(m.name) + ': +' + m.hearts + ' hearts">' + (m.reached ? '✓ ' : '') + m.count + '</li>';
-      }).join('') + '</ul><p class="st-fine">' + plural(ref.credited, 'plus-one') + ' so far &middot; ' + (ref.perPlusOne || 3) + ' hearts each &middot; <a href="/team/#plus-ones">See milestones</a></p></div>';
+      }).join('') + '</ul><p class="st-fine">' + plural(ref.credited, 'plus-one') + ' so far &middot; ' + (ref.perPlusOne || 10) + ' hearts each &middot; <a href="/team/#plus-ones">See milestones</a></p></div>';
   }
 
 
@@ -860,6 +937,7 @@
       '<div class="st-clock" data-deadline="saveTheDate" data-closed="Names are locked in"><span class="st-clock-l">\uD83D\uDCC5 Save the Date</span><strong data-left></strong><span class="st-clock-s">Top 25 get printed in the book</span></div>' +
       '<div class="st-clock" data-deadline="saveYourSeat" data-closed="Final seats are set"><span class="st-clock-l">\uD83E\uDE91 Save Your Seat</span><strong data-left></strong><span class="st-clock-s">Final seats and prizes</span></div>' +
       '</div>' +
+      '<div class="st-good-strip" id="st-good-strip" hidden></div>' +
       '<div class="st-dash"><div>' +
       '<div class="st-seat"><p class="st-hi">Hi, ' + esc(me.member.firstName) + '!</p>' +
       '<p class="st-count" id="st-count">0</p><span class="st-count-l">hearts</span><br>' +
