@@ -238,6 +238,8 @@
         return '<li><strong>' + x.value.toLocaleString('en-US') + '</strong><span>' + esc(x.label) + '</span></li>';
       }).join('');
       $('#st-good-reach').textContent = reach;
+      // The section is hidden until the numbers arrive, so a link to #good can't scroll there on its own.
+      if (location.hash === '#good') setTimeout(function () { sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60);
     }
     var strip = $('#st-good-strip');
     if (strip) {
