@@ -625,3 +625,12 @@ a.st-pick { text-decoration: none; color: inherit; }
 .st-good-strip p { margin: 0; font-size: .95rem; color: var(--ink-soft); }
 .st-good-strip strong { color: var(--ink); }
 .st-good-heart { color: var(--berry); font-size: 1.2rem; line-height: 1.2; }
+
+/* Lila's to-do list: folded to a preview until someone asks for the whole list */
+.st-clip-body { position: relative; }
+.st-clip-body.st-folded { max-height: 46rem; overflow: hidden; }
+.st-clip-body.st-folded::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 9rem; background: linear-gradient(rgba(255,251,245,0), var(--st-cream) 85%); pointer-events: none; }
+.st-clip-more { display: block; margin: .4rem auto 0; position: relative; z-index: 1; background: var(--berry); color: #fff; border: 0; border-radius: 999px; padding: .85rem 1.4rem; font: 700 1rem/1 var(--body); cursor: pointer; box-shadow: var(--st-shadow); }
+.st-clip-more:hover { background: var(--berry-deep); }
+.st-clip-more[hidden] { display: none; }
+@media (max-width: 640px) { .st-clip-body.st-folded { max-height: 40rem; } }

@@ -282,8 +282,26 @@
     return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'America/Chicago' });
   }
 
+  /* ---------- Lila's to-do list: show a preview, unfold on request ---------- */
+  function foldTodo() {
+    var body = $('#st-clip-body'), btn = $('#st-clip-more');
+    if (!body || !btn) return;
+    var n = $all('li.st-task', body).length;
+    var label = 'See all ' + n + ' ways to earn hearts';
+    body.classList.add('st-folded');
+    btn.hidden = false;
+    btn.textContent = label;
+    btn.addEventListener('click', function () {
+      var open = body.classList.toggle('st-folded') === false;
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      btn.textContent = open ? 'Fold the list back up' : label;
+      if (!open) $('#todo').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+
   /* ================= LANDING ================= */
   function initLanding() {
+    foldTodo();
     var form = $('#st-rsvp-form');
     if (!form) return;
     apiGet('tasks').then(function (t) {
