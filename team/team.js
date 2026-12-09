@@ -315,7 +315,11 @@
     var saved = creds();
     if (saved && saved.code) {
       var back = $('#st-welcome-back');
-      if (back) { back.hidden = false; $('#st-wb-name').textContent = saved.firstName || 'friend'; }
+      if (back) {
+        back.hidden = false; $('#st-wb-name').textContent = saved.firstName || 'friend';
+        // members don't need the RSVP pitch up top
+        ['#st-hero-actions', '#st-hero-trust'].forEach(function (sel) { var el = $(sel); if (el) el.hidden = true; });
+      }
     }
     var ref = store('lh_team_ref');
     if (ref) { var rn = $('#st-ref-note'); if (rn) { rn.hidden = false; } if (form.ref) form.ref.value = ref; }
@@ -433,7 +437,13 @@
       function show(tasks, me, fresh) {
         $('#st-total').textContent = '\u2665 ' + me.hearts;
         var busy = $('#st-log-form') || $('.st-yay');
-        if (state && busy) { state.tasks = tasks.tasks; state.me = me; return; }
+        if (state && busy) {
+          state.tasks = tasks.tasks; state.me = me;
+          // the saved task list can be from before an update: redraw an open form if its extra fields just arrived
+          var nt = state.openId && state.tasks.filter(function (x) { return x.id === state.openId; })[0];
+          if (nt && $('#st-log-form') && !state.openHasFields && nt.fields) renderTaskForm(state, nt);
+          return;
+        }
         state = { c: c, tasks: tasks.tasks, me: me };
         var t = want && state.tasks.filter(function (x) { return x.id === want && x.active; })[0];
         if (t) { want = null; renderTaskForm(state, t); } else renderPicker(state);
@@ -568,6 +578,7 @@
   function periodWord(p) { return p === 'week' ? 'this week' : p === 'month' ? 'this month' : p === 'day' ? 'today' : ''; }
 
   function renderTaskForm(state, t) {
+    state.openId = t.id; state.openHasFields = !!t.fields;
     var body = $('#st-log-body');
     var left = state.me.remaining[t.id];
     var needsLink = t.needs === 'link' || t.needs === 'link_or_screenshot' || t.needs === 'location_screenshot';
@@ -997,8 +1008,26 @@
       (me.referrals.waiting ? '<p style="margin-top:.8rem">' + plural(me.referrals.waiting, 'friend') + ' joined with your link and ' + (me.referrals.waiting === 1 ? 'hasn\'t' : 'haven\'t') + ' logged a task yet. Give them a nudge!</p>' : '') +
       '</div>' +
       '<div class="st-panel"><h2>The heart board</h2><p>Top guests who chose to be listed.</p><div id="st-board-mine"></div></div>' +
+      '<div class="st-panel"><h2>Your name on the board</h2><form class="st-form st-name-form" id="st-name-form" novalidate>' +
+        '<label for="st-dname">Board name <span class="st-hint">(what everyone sees)</span></label>' +
+        '<div class="st-field st-row"><input id="st-dname" type="text" maxlength="40" value="' + esc(me.member.displayName) + '"><button class="st-btn st-small" type="submit"><span class="st-spinner"></span>Save</button></div>' +
+        '<label class="st-check"><input type="checkbox" id="st-dshow"' + (me.member.showOnBoard ? ' checked' : '') + '><span>Show my name and hearts on the heart board</span></label>' +
+        '<div class="st-msg" id="st-name-msg"></div></form></div>' +
       '</div></div>';
     $('#st-copyref').addEventListener('click', function (e) { copyText(me.member.refLink, e.currentTarget); });
+    var nf = $('#st-name-form');
+    if (nf) nf.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var c = creds(), btn = $('button[type=submit]', nf), nm = $('#st-name-msg');
+      hideMsg(nm); busy(btn, true);
+      api('profile', { email: c.email, code: c.code, displayName: $('#st-dname').value.trim(), showOnBoard: $('#st-dshow').checked }).then(function (res) {
+        busy(btn, false);
+        if (!res.ok) { showMsg(nm, res.error || 'Something went wrong.'); return; }
+        $('#st-dname').value = res.displayName;
+        me.member.displayName = res.displayName; me.member.showOnBoard = res.showOnBoard; saveMe(c, me);
+        showMsg(nm, 'Saved!', 'ok');
+      });
+    });
     var bdl = $('#st-bingo-dl');
     if (bdl) bdl.addEventListener('click', function () { downloadBingo(me.progress.bonuses.bingo, bdl); });
     if (location.hash === '#bingo' && $('#bingo')) setTimeout(function () { $('#bingo').scrollIntoView({ behavior: 'smooth' }); }, 300);

@@ -646,3 +646,15 @@ a.st-pick { text-decoration: none; color: inherit; }
 .st-amount span { font-weight: 700; color: var(--ink-soft); }
 .st-amount input { flex: 1; }
 @media (min-width: 821px) { .st-good-tiles { grid-template-columns: repeat(5, 1fr); } }
+
+/* Welcome back card for signed-in members (team landing page) */
+.st-wb { background: #fff; border: 1px solid var(--st-line); border-radius: 18px; padding: 1.1rem 1.2rem 1.2rem; margin: 1.4rem 0 .4rem; box-shadow: var(--st-shadow); max-width: 30rem; }
+.st-wb[hidden], #st-hero-actions[hidden], #st-hero-trust[hidden] { display: none; }
+.st-wb-hi { margin: 0 0 .8rem; font: 400 1.5rem/1.2 var(--display); color: var(--berry-deep); }
+.st-wb-btns { display: flex; flex-wrap: wrap; gap: .6rem; }
+.st-wb-btns .st-btn { flex: 1 1 10rem; justify-content: center; text-align: center; }
+
+/* Name on the board (My seat) */
+.st-name-form { display: grid; gap: .7rem; }
+.st-name-form .st-row { display: flex; align-items: center; margin: 0; gap: .5rem; flex-wrap: wrap; }
+.st-name-form input[type=text] { flex: 1 1 12rem; }
