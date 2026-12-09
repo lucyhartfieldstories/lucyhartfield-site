@@ -634,3 +634,15 @@ a.st-pick { text-decoration: none; color: inherit; }
 .st-clip-more:hover { background: var(--berry-deep); }
 .st-clip-more[hidden] { display: none; }
 @media (max-width: 640px) { .st-clip-body.st-folded { max-height: 40rem; } }
+
+/* Quick kindness fields: tap-to-choose answers and an amount box */
+.st-chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .4rem; }
+.st-chip { position: relative; cursor: pointer; }
+.st-chip input { position: absolute; opacity: 0; inset: 0; }
+.st-chip span { display: inline-block; padding: .55rem .95rem; border-radius: 999px; border: 1.5px solid var(--st-line); background: #fff; font-weight: 700; font-size: .95rem; color: var(--ink); }
+.st-chip input:checked + span { background: var(--berry); border-color: var(--berry); color: #fff; }
+.st-chip input:focus-visible + span { outline: 3px solid rgba(140,47,75,.35); outline-offset: 2px; }
+.st-amount { display: flex; align-items: center; gap: .5rem; max-width: 16rem; }
+.st-amount span { font-weight: 700; color: var(--ink-soft); }
+.st-amount input { flex: 1; }
+@media (min-width: 821px) { .st-good-tiles { grid-template-columns: repeat(5, 1fr); } }

@@ -235,7 +235,7 @@
       sec.hidden = false;
       countUp($('#st-good-total'), g.acts);
       $('#st-good-tiles').innerHTML = tiles.map(function (x) {
-        return '<li><strong>' + x.value.toLocaleString('en-US') + '</strong><span>' + esc(x.label) + '</span></li>';
+        return '<li><strong>' + esc(x.prefix || '') + x.value.toLocaleString('en-US') + '</strong><span>' + esc(x.label) + '</span></li>';
       }).join('');
       $('#st-good-reach').textContent = reach;
       // The section is hidden until the numbers arrive, so a link to #good can't scroll there on its own.
@@ -246,7 +246,7 @@
       var top = g.tiles.filter(function (x) { return x.value > 0 && x.id !== 'other'; }).sort(function (a, b) { return b.value - a.value; }).slice(0, 2);
       strip.hidden = false;
       strip.innerHTML = '<span class="st-good-heart" aria-hidden="true">♥</span><p><strong>Together we\'ve put ' + g.acts.toLocaleString('en-US') + ' good things into the world.</strong> ' +
-        top.map(function (x) { return x.value.toLocaleString('en-US') + ' ' + esc(x.label); }).join(' &middot; ') +
+        top.map(function (x) { return esc(x.prefix || '') + x.value.toLocaleString('en-US') + ' ' + esc(x.label); }).join(' &middot; ') +
         ' &middot; <a href="/team/#good">See it all</a></p>';
     }
   }
@@ -580,13 +580,23 @@
       (t.help ? '<p class="st-help">' + esc(localizeTimes(t.help)) + '</p>' : '') +
       '<form class="st-form" id="st-log-form" novalidate>';
     if (t.unit === 'count') {
-      html += '<div class="st-field"><label for="lg-count">' + (t.id === 'volunteer_hours' ? 'How many hours?' : 'How many?') + ' <span class="st-hint">(' + esc(capText(t)) + (left != null ? ', ' + left + ' left' : '') + ')</span></label>' +
+      html += '<div class="st-field"><label for="lg-count">' + (t.id === 'volunteer_hours' ? 'How many hours?' : (t.fields && t.fields.countLabel) || 'How many?') + ' <span class="st-hint">(' + esc(capText(t)) + (left != null ? ', ' + left + ' left' : '') + ')</span></label>' +
         '<div class="st-stepper"><button type="button" data-step="-1" aria-label="One fewer">−</button><input id="lg-count" name="count" type="number" inputmode="numeric" min="1" max="' + maxCount + '" value="1"><button type="button" data-step="1" aria-label="One more">+</button></div></div>';
     }
     if (needsLoc) {
             html += t.id === 'game_share'
         ? '<div class="st-field"><label for="lg-loc">Which game?</label><select id="lg-loc" name="location"><option value="">Pick one</option><option>Lila or Nate quiz</option><option>Cake tasting</option><option>Seating chart puzzle</option></select></div>'
         : '<div class="st-field"><label for="lg-loc">Name of the place <span class="st-hint">(the place and the city)</span></label><input id="lg-loc" name="location" type="text" maxlength="120" placeholder="Example: Pages &amp; Co, Duluth"></div>';
+    }
+    var fx = t.needs === 'details' ? (t.fields || {}) : null;
+    if (fx && fx.who) {
+      html += '<div class="st-field"><span class="st-legend">' + esc(fx.who.label) + '</span><div class="st-chips" role="radiogroup">' +
+        fx.who.options.map(function (o, i) { return '<label class="st-chip"><input type="radio" name="who" value="' + esc(o) + '"><span>' + esc(o) + '</span></label>'; }).join('') + '</div></div>';
+    }
+    if (fx && fx.amount) {
+      var dollars = fx.amount.kind === 'dollars';
+      html += '<div class="st-field"><label for="lg-amount">' + esc(fx.amount.label) + '</label><div class="st-amount">' + (dollars ? '<span aria-hidden="true">$</span>' : '') +
+        '<input id="lg-amount" name="amount" type="number" inputmode="decimal" min="0" step="' + (dollars ? '0.01' : '1') + '" placeholder="' + (dollars ? '5' : '20') + '">' + (dollars ? '' : '<span>minutes</span>') + '</div></div>';
     }
     if (needsShot) {
       var multi = t.unit === 'count' && maxCount > 1;
@@ -598,7 +608,9 @@
     if (needsLink) {
       html += '<div class="st-field"><label for="lg-link">Link' + (t.needs === 'link' ? '' : ' <span class="st-hint">(optional if you added a picture)</span>') + '</label><input id="lg-link" name="link" type="url" inputmode="url" placeholder="https://"></div>';
     }
-    html += (t.needs === 'note' ? '<div class="st-field"><label for="lg-note">Tell us what you did <span class="st-hint">(a sentence or two, no names)</span></label><textarea id="lg-note" name="note" maxlength="300" placeholder="I paid for the coffee of the person behind me..."></textarea></div>'
+    var noteReq = fx && fx.note && fx.note.required;
+    html += (noteReq ? '<div class="st-field"><label for="lg-note">' + esc(fx.note.label) + ' <span class="st-hint">(a sentence is plenty, no names)</span></label><textarea id="lg-note" name="note" maxlength="300"></textarea></div>'
+        : t.needs === 'note' ? '<div class="st-field"><label for="lg-note">Tell us what you did <span class="st-hint">(a sentence or two, no names)</span></label><textarea id="lg-note" name="note" maxlength="300" placeholder="I paid for the coffee of the person behind me..."></textarea></div>'
         : '<div class="st-field"><label for="lg-note">Anything we should know? <span class="st-hint">(optional)</span></label><textarea id="lg-note" name="note" maxlength="300"></textarea></div>') +
       '<div class="st-msg" id="lg-msg"></div>' +
       '<button class="st-btn st-wide" type="submit"><span class="st-spinner"></span>Add my hearts</button>' +
@@ -665,6 +677,11 @@
       if (t.needs === 'note' && f.note.value.trim().length < 15) { showMsg(m, 'Tell us a little about what you did (a sentence or two).'); f.note.focus(); return; }
       if (needsLoc && !loc) { showMsg(m, 'Add the name of the place.'); f.location.focus(); return; }
       if (t.needs === 'link' && !link) { showMsg(m, 'Paste the link to your post.'); f.link.focus(); return; }
+      var who = f.querySelector('input[name=who]:checked');
+      if (fx && fx.who && !who) { showMsg(m, 'Pick an answer for "' + fx.who.label + '"'); return; }
+      var amt = f.amount ? f.amount.value.trim() : '';
+      if (fx && fx.amount && fx.amount.required && !(Number(amt) > 0)) { showMsg(m, fx.amount.kind === 'minutes' ? 'About how many minutes did you talk?' : 'About how much did you give?'); f.amount.focus(); return; }
+      if (noteReq && f.note.value.trim().length < 8) { showMsg(m, 'Tell us a little about it (a sentence is plenty).'); f.note.focus(); return; }
       if (busyShots) { showMsg(m, 'One sec, your pictures are still getting ready.'); return; }
       if (t.needs === 'screenshot' && !shots.length) { showMsg(m, 'Add a screenshot first.'); return; }
       if ((t.needs === 'link_or_screenshot' || needsLoc) && !link && !shots.length) { showMsg(m, 'Add a picture or a link.'); return; }
@@ -672,7 +689,7 @@
       if (link && !/^https?:\/\//i.test(link)) link = 'https://' + link;
       var btn = $('button[type=submit]', f);
       busy(btn, true);
-      api('log', { email: state.c.email, code: state.c.code, taskId: t.id, count: count, link: link, location: loc, note: f.note.value.trim(),
+      api('log', { email: state.c.email, code: state.c.code, taskId: t.id, count: count, link: link, location: who ? who.value : loc, amount: amt, note: f.note.value.trim(),
         files: shots.map(function (x) { return { mime: x.mime, data: x.data }; }) }).then(function (res) {
         busy(btn, false);
         if (!res.ok) { showMsg(m, res.error); return; }
