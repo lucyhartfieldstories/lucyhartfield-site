@@ -29,7 +29,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gloock&family=Karla:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/styles.css?v=16">
+<link rel="stylesheet" href="/styles.css?v=17">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -184,33 +184,62 @@
             <li><span aria-hidden="true">&#129302;</span>Joel</li>
             <li><span aria-hidden="true">&#128054;</span>Tank</li>
           </ul>
-          <a class="party-link" href="/books/#cast">See who's who &rarr;</a>
+          <a class="party-link" href="/characters/">See who's who &rarr;</a>
         </div>
-        <div class="progress mini side" role="img" aria-label="First draft: finished. 33 chapters">
-          <div class="progress-top"><span>First draft</span><span>Done! 33 chapters</span></div>
-          <div class="progress-track"><div class="progress-fill" style="width:100%"><span class="progress-cake" aria-hidden="true">&#127856;</span></div></div>
+        <div class="road" role="img" aria-label="Road to launch: first draft done, editing now, then cover, early copies and launch">
+          <p class="road-h"><span>Road to launch</span><span>Editing now</span></p>
+          <ol>
+            <li class="done"><i>&#10003;</i>Draft</li>
+            <li class="now"><i>&#9998;</i>Editing</li>
+            <li><i></i>Cover</li>
+            <li><i></i>Early copies</li>
+            <li><i></i>Launch</li>
+          </ol>
         </div>
       </div>
     </div>
   </section>
-  <section id="explore" class="explore">
+  <section id="street-team" class="st-band">
+    <div class="wrap">
+      <div>
+        <p class="kick">Lucy's street team</p>
+        <h2>You're invited to the wedding party</h2>
+        <p>Help this book find its readers, earn hearts for every little thing you do, and climb the seating chart. The top members even get their names printed in the book.</p>
+        <p class="good-line" id="good-line" hidden></p>
+      </div>
+      <a class="btn btn-solid" href="/team/">RSVP to the team</a>
+    </div>
+  </section>
+
+  <section id="explore" class="explore explore-grouped">
     <div class="wrap">
       <h2>Step inside the book</h2>
-      <ul>
-        <li><a href="/books/#cast"><h3>Meet the wedding party</h3><p>Lila, Nate, Henry, Kat, Joel, and one ring-bearing pug. Find out who's who.</p></a></li>
-        <li><a href="/seating-chart/"><h3>Help Lila with the seating chart</h3><p>Gramma Sue needs the aisle seat, and the ring bearer is a pug. Can you seat the Thompson wedding?</p></a></li>
-        <li><a href="/lilas-phone/"><h3>Lila's phone</h3><p>The texts between Lila and Nate, straight from chapter ten.</p></a></li>
-        <li><a href="/quiz/"><h3>Are you a Lila or a Nate?</h3><p>Eight questions. One very messy cake tasting. Find out which of them you'd be.</p></a></li>
-        <li><a href="/kat-and-joel/"><h3>You're invited</h3><p>Kat and Joel's wedding website, planned down to the last detail (and one late guest).</p></a></li>
-        <li><a href="/dream-details/"><h3>Dream Details</h3><p>Lila's wedding planning business. Your dream day, down to the last detail.</p></a></li>
-        <li><a href="/holloway/"><h3>Welcome to Holloway</h3><p>A visitor's guide to the town: from the cafe to a wedding venue with bald eagles.</p></a></li>
-        <li><a href="/holloway-hearth/"><h3>Holloway Hearth Cafe</h3><p>Henry's bakery case and what everyone orders. Yes, there's carrot cake.</p></a></li>
-        <li><a href="/tasting/"><h3>The cake tasting</h3><p>Pick your slice at Holloway Hearth Cafe and see what it says about you.</p></a></li>
-        <li><a href="/kats-text/"><h3>The text that started it</h3><p>The message Nate was reading when he walked into a tray of cake.</p></a></li>
-        <li><a href="/signs/"><h3>The sign hunt</h3><p>Five hidden caution signs. Find them all to unlock a peek from Nate's side.</p></a></li>
-        <li><a href="/team/"><h3>Join the street team</h3><p>Earn hearts and climb the seating chart. The top 25 get their names printed in the book.</p></a></li>
-        <li><a href="/reading-room/"><h3>The Reading Room</h3><p>Reading lists from Lucy's own shelf, from cozy series to where to start with her favorite authors.</p></a></li>
-      </ul>
+      <div class="ex-group">
+        <div class="ex-head"><h3><span aria-hidden="true">🎲</span> Play</h3><p>Little games from the book. All free, all a little ridiculous.</p></div>
+        <ul class="ex-row">
+          <li><a href="/quiz/"><span class="ex-ico" aria-hidden="true">💐</span><h4>Are you a Lila or a Nate?</h4><p>Eight questions and one very messy cake tasting.</p></a></li>
+          <li><a href="/tasting/"><span class="ex-ico" aria-hidden="true">🍰</span><h4>The cake tasting</h4><p>Pick your slice and see what it says about you.</p></a></li>
+          <li><a href="/seating-chart/"><span class="ex-ico" aria-hidden="true">🪑</span><h4>The seating chart</h4><p>Gramma Sue needs the aisle seat, and the ring bearer is a pug.</p></a></li>
+          <li><a href="/signs/"><span class="ex-ico" aria-hidden="true">⚠️</span><h4>The sign hunt</h4><p>Five hidden caution signs. Find them all for a peek from Nate's side.</p></a></li>
+        </ul>
+      </div>
+      <div class="ex-group">
+        <div class="ex-head"><h3><span aria-hidden="true">👀</span> Peek inside</h3><p>Real pieces of the story, straight from the draft.</p></div>
+        <ul class="ex-row">
+          <li><a href="/characters/"><span class="ex-ico" aria-hidden="true">📋</span><h4>Meet the characters</h4><p>Lila, Nate, Henry, and the rest of the wedding party.</p></a></li>
+          <li><a href="/lilas-phone/"><span class="ex-ico" aria-hidden="true">💬</span><h4>Lila's phone</h4><p>The texts between Lila and Nate, straight from chapter ten.</p></a></li>
+          <li><a href="/kats-text/"><span class="ex-ico" aria-hidden="true">📱</span><h4>The text that started it</h4><p>What Nate was reading when he walked into a tray of cake.</p></a></li>
+          <li><a href="/kat-and-joel/"><span class="ex-ico" aria-hidden="true">💌</span><h4>Kat &amp; Joel's wedding site</h4><p>Planned down to the last detail (and one late guest).</p></a></li>
+        </ul>
+      </div>
+      <div class="ex-group">
+        <div class="ex-head"><h3><span aria-hidden="true">🗺️</span> Visit Holloway</h3><p>The little Midwest town where it all happens.</p></div>
+        <ul class="ex-row">
+          <li><a href="/holloway/"><span class="ex-ico" aria-hidden="true">🌽</span><h4>Welcome to Holloway</h4><p>A visitor's guide, from the cafe to a venue with bald eagles.</p></a></li>
+          <li><a href="/holloway-hearth/"><span class="ex-ico" aria-hidden="true">☕</span><h4>Holloway Hearth Cafe</h4><p>Henry's bakery case and what everyone orders.</p></a></li>
+          <li><a href="/dream-details/"><span class="ex-ico" aria-hidden="true">📒</span><h4>Dream Details Wedding Co.</h4><p>Lila's business. Your dream day, down to the last detail.</p></a></li>
+        </ul>
+      </div>
     </div>
   </section>
 
@@ -228,16 +257,6 @@
     </div>
   </section>
 
-  <section id="street-team" style="background:var(--blush);padding:clamp(2.5rem,6vw,4rem) 0">
-    <div class="wrap" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1.5rem 3rem">
-      <div style="max-width:60ch">
-        <p style="font:700 .8rem/1 var(--body);letter-spacing:.18em;text-transform:uppercase;color:var(--berry);margin:0 0 .8rem">Lucy's street team</p>
-        <h2 style="margin:0 0 .6rem;color:var(--berry-deep)">You're invited to the wedding party</h2>
-        <p style="margin:0;color:var(--ink-soft)">Want to help this book find its readers? Join the street team and earn hearts for sharing it and asking your library or bookstore to carry it. The top members even get their names printed in the book.</p>
-      </div>
-      <a class="btn btn-solid" href="/team/">RSVP to the team</a>
-    </div>
-  </section>
 
   <section id="about" class="about">
     <div class="wrap"><div class="prose">
@@ -271,6 +290,7 @@
         <p class="foot-h">The book</p>
         <ul class="foot-list">
           <li><a href="/books/">About the book</a></li>
+          <li><a href="/characters/">Meet the characters</a></li>
           <li><a href="/quiz/">Lila or Nate?</a></li>
           <li><a href="/tasting/">The cake tasting</a></li>
           <li><a href="/kat-and-joel/">Kat &amp; Joel's wedding</a></li>
@@ -315,5 +335,17 @@
   fetch("https://assets.mailerlite.com/jsonp/2654190/forms/199364718873282166/takel");
 </script>
 <script src="/signs.js?v=1" defer></script>
+<script>
+  (function () {
+    var el = document.getElementById('good-line');
+    if (!el || !window.fetch) return;
+    fetch('https://lucy-street-team.lucyhartfieldstories.workers.dev/api?action=tasks').then(function (r) { return r.json(); }).then(function (t) {
+      var g = t && t.good;
+      if (!g || !g.acts) return;
+      el.textContent = '\u2665 So far the team has put ' + g.acts.toLocaleString('en-US') + ' good things into the world' + (g.countries > 1 ? ', from ' + g.countries + ' countries.' : '.');
+      el.hidden = false;
+    }).catch(function () {});
+  })();
+</script>
 </body>
 </html>
