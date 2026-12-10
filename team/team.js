@@ -115,6 +115,8 @@
   function saveCreds(c) { store('lh_team', c); }
   function signOut() { var c = creds(); if (c) store('lh_me_' + c.code, null); store('lh_team', null); location.reload(); }
 
+  // Instagram's, Facebook's and TikTok's built-in browsers on Android often return nothing when a picker allows several pictures at once.
+  var IN_APP = /Instagram|FBAN|FBAV|FB_IAB|musical_ly|Bytedance/i.test(navigator.userAgent || '');
   var MAX_SHOTS = 7; // screenshots per log on "how many" tasks (the server checks this too)
 
   /* ---------- times written in Central, shown in the reader's own time zone ---------- */
@@ -145,7 +147,8 @@
   /* ---------- image compression (also strips EXIF/GPS) ---------- */
   function compressImage(file) {
     return new Promise(function (resolve, reject) {
-      if (!file || !/^image\//.test(file.type)) { reject(new Error('Please choose an image.')); return; }
+      // Some in-app browsers (Instagram, Facebook) hand over pictures with no type, so only turn away things that are clearly not images.
+      if (!file || (file.type && !/^image\//.test(file.type))) { reject(new Error('Please choose an image.')); return; }
       var reader = new FileReader();
       reader.onerror = function () { reject(new Error('We couldn\'t read that image.')); };
       reader.onload = function () {
@@ -613,7 +616,7 @@
       var multi = t.unit === 'count' && maxCount > 1;
       html += '<div class="st-field"><span class="st-legend">' + (t.needs === 'link_or_screenshot' ? 'Screenshot <span class="st-hint">(or add a link below)</span>' : multi ? 'Screenshots <span class="st-hint">(one per item if you can, up to ' + Math.min(MAX_SHOTS, maxCount) + ')</span>' : 'Photo or screenshot') + '</span>' +
         '<div class="st-shots" id="lg-shots"></div>' +
-        '<label class="st-drop" id="lg-drop"><input type="file" accept="image/*" id="lg-file"' + (multi ? ' multiple' : '') + '><span class="st-emoji" aria-hidden="true">📸</span><strong id="lg-drop-t">' + (multi ? 'Tap to add pictures' : 'Tap to add a picture') + '</strong><small>' + (multi ? 'You can pick several at once. ' : '') + 'We shrink them and remove location data before they upload.</small></label>' +
+        '<label class="st-drop" id="lg-drop"><input type="file" accept="image/*" id="lg-file"' + (multi && !IN_APP ? ' multiple' : '') + '><span class="st-emoji" aria-hidden="true">📸</span><strong id="lg-drop-t">' + (multi ? 'Tap to add pictures' : 'Tap to add a picture') + '</strong><small>' + (multi ? (IN_APP ? 'Add them one at a time. ' : 'You can pick several at once. ') : '') + 'We shrink them and remove location data before they upload.</small></label>' +
         '<p class="st-fine" id="lg-shot-note" hidden></p></div>';
     }
     if (needsLink) {
@@ -662,7 +665,7 @@
       fileInp.addEventListener('change', function () {
         var list = Array.prototype.slice.call(fileInp.files || []);
         fileInp.value = '';
-        if (!list.length) return;
+        if (!list.length) { showMsg(m, 'That picture didn\'t come through. Try adding one at a time, or open this page in Chrome or Safari.'); return; }
         hideMsg(m);
         var cap = shotCap();
         if (cap === 1) shots = [];
