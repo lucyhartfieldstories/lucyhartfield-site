@@ -117,7 +117,8 @@
 
   // Instagram's, Facebook's and TikTok's built-in browsers on Android often return nothing when a picker allows several pictures at once.
   var IN_APP = /Instagram|FBAN|FBAV|FB_IAB|musical_ly|Bytedance/i.test(navigator.userAgent || '');
-  var MAX_SHOTS = 7; // screenshots per log on "how many" tasks (the server checks this too)
+  var MAX_SHOTS = 7;
+  var TALLY_SECTION = 'Something good'; // kindness past its cap can still be logged for the tally (no hearts) // screenshots per log on "how many" tasks (the server checks this too)
 
   /* ---------- times written in Central, shown in the reader's own time zone ---------- */
   function localizeTimes(text) {
@@ -495,15 +496,17 @@
     function card(t) {
       var left = state.me.remaining[t.id];
       var done = left === 0;
+      var tallyOpen = done && t.section === TALLY_SECTION && t.active && !t.kind;
       if (t.needs === 'auto_bonus') {
         var fp = (state.me.progress || {}).firstSteps || { done: 0, goal: 3, earned: false };
         var am = fp.earned ? '<span class="st-left">\u2713 Earned!</span>' : 'Automatic &middot; <span class="st-left">' + Math.min(fp.done, fp.goal) + ' of ' + fp.goal + ' tasks</span>';
         return '<button type="button" class="st-pick st-auto' + (fp.earned ? ' st-done' : '') + '" disabled><span class="st-name">' + esc(t.label) + '</span><span class="st-pts">' + esc(ptsText(t)) + '</span><span class="st-meta">' + am + '</span></button>';
       }
       var meta = t.kind ? challengeMeta(t, done) : !t.active ? esc(t.opens || 'Opens later') :
+        tallyOpen ? '<span class="st-left">\u2713 Hearts maxed ' + periodWord(t.period) + '</span> &middot; still counts for the tally' :
         done ? '<span class="st-left">✓ ' + (t.period === 'once' || t.period === 'total' ? 'Done!' : 'Maxed ' + periodWord(t.period)) + '</span>' :
         esc(capText(t)) + (left != null && t.period !== 'once' ? ' &middot; <span class="st-left">' + left + ' left</span>' : '');
-      return '<button type="button" class="st-pick' + (done ? ' st-done' : '') + (t.kind ? ' st-chal' : '') + '" data-task="' + esc(t.id) + '"' + (!t.active || done ? ' disabled' : '') + '>' +
+      return '<button type="button" class="st-pick' + (done ? ' st-done' : '') + (t.kind ? ' st-chal' : '') + '" data-task="' + esc(t.id) + '"' + (!t.active || (done && !tallyOpen) ? ' disabled' : '') + '>' +
         '<span class="st-name">' + esc(t.label) + '</span><span class="st-pts">' + esc(ptsText(t)) + '</span><span class="st-meta">' + meta + '</span></button>';
     }
     function monthCard() {
@@ -587,11 +590,13 @@
     var needsLink = t.needs === 'link' || t.needs === 'link_or_screenshot' || t.needs === 'location_screenshot';
     var needsShot = t.needs === 'screenshot' || t.needs === 'link_or_screenshot' || t.needs === 'location_screenshot';
     var needsLoc = t.needs === 'location_screenshot';
-    var maxCount = left == null ? 99 : left;
+    var tallyOk = t.section === TALLY_SECTION && !t.kind;
+    var maxCount = left == null ? 99 : tallyOk ? Math.max(left, 20) : left;
     var html = '<div class="st-sheet">' +
       '<button type="button" class="st-linkbtn" id="st-back" style="padding-left:0;margin-bottom:.6rem">← Back to the to-do list</button>' +
       '<div class="st-sheet-top"><h2>' + esc(t.label) + '</h2><span class="st-pts">' + esc(ptsText(t)) + '</span></div>' +
       (t.help ? '<p class="st-help">' + esc(localizeTimes(t.help)) + '</p>' : '') +
+      (tallyOk && left === 0 ? '<p class="st-tally-note">You\'ve earned all the hearts for this one ' + periodWord(t.period) + '. Log it anyway and it counts toward the team\'s good things tally. No hearts, just good.</p>' : '') +
       '<form class="st-form" id="st-log-form" novalidate>';
     if (t.unit === 'count') {
       html += '<div class="st-field"><label for="lg-count">' + (t.id === 'volunteer_hours' ? 'How many hours?' : (t.fields && t.fields.countLabel) || 'How many?') + ' <span class="st-hint">(' + esc(capText(t)) + (left != null ? ', ' + left + ' left' : '') + ')</span></label>' +
@@ -626,14 +631,15 @@
     html += (noteReq ? '<div class="st-field"><label for="lg-note">' + esc(fx.note.label) + ' <span class="st-hint">(a sentence is plenty, no names)</span></label><textarea id="lg-note" name="note" maxlength="300"></textarea></div>'
         : t.needs === 'note' ? '<div class="st-field"><label for="lg-note">Tell us what you did <span class="st-hint">(a sentence or two, no names)</span></label><textarea id="lg-note" name="note" maxlength="300" placeholder="I paid for the coffee of the person behind me..."></textarea></div>'
         : '<div class="st-field"><label for="lg-note">Anything we should know? <span class="st-hint">(optional)</span></label><textarea id="lg-note" name="note" maxlength="300"></textarea></div>') +
+      (tallyOk && left > 0 ? '<p class="st-fine" id="lg-tally" hidden></p>' : '') +
       '<div class="st-msg" id="lg-msg"></div>' +
-      '<button class="st-btn st-wide" type="submit"><span class="st-spinner"></span>Add my hearts</button>' +
+      '<button class="st-btn st-wide" type="submit"><span class="st-spinner"></span>' + (tallyOk && left === 0 ? 'Add it to the tally' : 'Add my hearts') + '</button>' +
       '<p class="st-fine" style="text-align:center">Most hearts appear right away. Lucy\'s team spot-checks posts and in-person claims.</p>' +
       '</form></div>';
     body.innerHTML = html;
     $('#st-back').addEventListener('click', function () { renderPicker(state); });
 
-    var f = $('#st-log-form'), m = $('#lg-msg'), shots = [], busyShots = 0;
+    var f = $('#st-log-form'), m = $('#lg-msg'), shots = [], busyShots = 0, tallyConfirmed = false;
     var shotCap = function () { return t.unit === 'count' ? Math.min(MAX_SHOTS, maxCount) : 1; };
     $all('[data-step]', f).forEach(function (b) {
       b.addEventListener('click', function () {
@@ -679,7 +685,15 @@
         });
       });
     }
-    if (f.count) f.count.addEventListener('input', function () { if (fileInp) drawShots(); });
+    var tallyLine = $('#lg-tally');
+    function drawTally() {
+      if (!tallyLine) return;
+      var n = parseInt(f.count.value, 10) || 0;
+      tallyLine.hidden = n <= left;
+      tallyLine.textContent = 'The first ' + left + ' earn hearts. The other ' + Math.max(0, n - left) + ' count toward the team\'s good things tally.';
+    }
+    $all('[data-step]', f).forEach(function (b) { b.addEventListener('click', drawTally); });
+    if (f.count) f.count.addEventListener('input', function () { if (fileInp) drawShots(); drawTally(); });
 
     f.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -703,10 +717,11 @@
       if (link && !/^https?:\/\//i.test(link)) link = 'https://' + link;
       var btn = $('button[type=submit]', f);
       busy(btn, true);
-      api('log', { email: state.c.email, code: state.c.code, taskId: t.id, count: count, link: link, location: who ? who.value : loc, amount: amt, note: f.note.value.trim(),
+      var tally = tallyOk && left != null && (left === 0 || count > left || tallyConfirmed);
+      api('log', { tally: tally, email: state.c.email, code: state.c.code, taskId: t.id, count: count, link: link, location: who ? who.value : loc, amount: amt, note: f.note.value.trim(),
         files: shots.map(function (x) { return { mime: x.mime, data: x.data }; }) }).then(function (res) {
         busy(btn, false);
-        if (!res.ok) { showMsg(m, res.error); return; }
+        if (!res.ok) { if (res.tallyOffer) tallyConfirmed = true; showMsg(m, res.error); return; }
         renderSuccess(state, t, res);
       });
     });
@@ -716,9 +731,9 @@
     var body = $('#st-log-body');
     $('#st-total').textContent = '♥ ' + res.total;
     body.innerHTML = '<div class="st-sheet"><div class="st-yay" aria-live="polite">' +
-      '<span class="st-script" style="font-size:2.2rem">' + (res.status === 'Approved' ? 'Hearts added!' : 'Got it!') + '</span>' +
-      '<p class="st-big" id="st-plus">+' + res.hearts + '</p>' +
-      '<p>' + esc(res.status === 'Approved' ? 'You now have ' + hearts(res.total) + '.' : res.message) + '</p>' +
+      '<span class="st-script" style="font-size:2.2rem">' + (res.status === 'Tally' ? 'Counted!' : res.status === 'Approved' ? 'Hearts added!' : 'Got it!') + '</span>' +
+      '<p class="st-big" id="st-plus">' + (res.status === 'Tally' ? '\u2665' : '+' + res.hearts) + '</p>' +
+      '<p>' + esc(res.status === 'Tally' || res.tally ? res.message : res.status === 'Approved' ? 'You now have ' + hearts(res.total) + '.' : res.message) + '</p>' +
       '<p class="st-fine">' + esc(t.label) + '</p>' +
       '<div class="actions" style="justify-content:center;margin-top:1.3rem"><button type="button" class="st-btn" id="st-again">Log something else</button><a class="st-btn st-line" href="/team/hearts/">See my seat</a></div>' +
       '</div></div>';
@@ -979,8 +994,8 @@
     var hist = me.logs.length ? me.logs.map(function (l) {
       var cls = l.status === 'Revoked' || l.status === 'Rejected' ? ' class="st-revoked"' : '';
       return '<tr' + cls + '><td>' + esc(fmtDate(l.date)) + '</td><td>' + esc(l.task) + (l.count > 1 ? ' &times;' + l.count : '') +
-        (l.status !== 'Approved' ? '<span class="st-status">' + esc(l.status === 'Pending' ? 'checking' : l.status.toLowerCase()) + '</span>' : '') +
-        '</td><td class="st-h">+' + l.hearts + '</td></tr>';
+        (l.status !== 'Approved' ? '<span class="st-status">' + esc(l.status === 'Pending' ? 'checking' : l.status === 'Tally' ? 'for the tally' : l.status.toLowerCase()) + '</span>' : '') +
+        '</td><td class="st-h">' + (l.status === 'Tally' ? '\u2665' : '+' + l.hearts) + '</td></tr>';
     }).join('') : '<tr><td colspan="3" class="st-empty">No hearts yet. Your first task is waiting!</td></tr>';
     var shareText = 'I joined Lucy Hartfield\'s street team for her debut wedding rom-com. Come be my plus-one!';
     $('#st-dash').innerHTML =
