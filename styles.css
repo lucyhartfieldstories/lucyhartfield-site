@@ -285,6 +285,8 @@
   .topnav a.navlink { color: var(--ink); text-decoration: none; font-weight: 500; }
   .topnav a.navlink:hover, .topnav a[aria-current="page"] { color: var(--berry); text-decoration: underline; text-underline-offset: 5px; }
   .topnav .btn { padding: 0.7rem 1.1rem; font-size: 0.95rem; }
+  .topnav .nav-sep { width: 1px; height: 1.3em; background: var(--berry); opacity: .45; }
+  @media (max-width: 600px) { .topnav .nav-sep { display: none; } }
   .hero { padding-top: clamp(1.5rem, 4vw, 3rem); }
 
   /* Inner page header */

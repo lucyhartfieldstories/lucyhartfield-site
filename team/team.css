@@ -671,3 +671,5 @@ a.st-pick { text-decoration: none; color: inherit; }
 .st-mygood { text-align: center; }
 .st-mygood .st-mygood-n { display: block; font: 400 3.6rem/1 var(--display); color: var(--berry); margin: .3rem 0 .2rem; }
 .st-mygood .st-share { justify-content: center; }
+.st-good-actions { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: center; margin-top: 1.2rem; }
+.st-good-actions[hidden] { display: none; }

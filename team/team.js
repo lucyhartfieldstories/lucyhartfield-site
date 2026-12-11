@@ -244,6 +244,12 @@
         return '<li><strong>' + esc(x.prefix || '') + x.value.toLocaleString('en-US') + '</strong><span>' + esc(x.label) + '</span></li>';
       }).join('');
       $('#st-good-reach').textContent = reach;
+      var acts = $('#st-good-actions');
+      if (acts && !acts.getAttribute('data-ready')) {
+        acts.hidden = false; acts.setAttribute('data-ready', '1');
+        $('#st-good-post').addEventListener('click', function (e) { shareTeamGood(false, e.currentTarget); });
+        $('#st-good-story').addEventListener('click', function (e) { shareTeamGood(true, e.currentTarget); });
+      }
       // The section is hidden until the numbers arrive, so a link to #good can't scroll there on its own.
       if (location.hash === '#good') setTimeout(function () { sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60);
     }
@@ -1034,6 +1040,127 @@
     }
     x.fillStyle = C.berry; x.font = '700 40px Karla, sans-serif'; x.fillText('Join us: lucyhartfield.com/kindness', W / 2, 1520);
     return c;
+  }
+
+  /* Team-wide good things as an Instagram post (1080x1350) or story (1080x1920), in the style of the weekly graphic. */
+  function drawTeamGood(g, story) {
+    var W = 1080, H = story ? 1920 : 1350, c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    var x = c.getContext('2d');
+    var C = { blush: '#F6D6DC', paper: '#FFF7F8', berry: '#8C2F4B', gold: '#C9A46A', ink: '#2A2440', soft: '#564E6B', line: '#EFC3CD', tile: '#F3D3DA' };
+    function rr(px, py, w, h, r) { x.beginPath(); x.moveTo(px + r, py); x.arcTo(px + w, py, px + w, py + h, r); x.arcTo(px + w, py + h, px, py + h, r); x.arcTo(px, py + h, px, py, r); x.arcTo(px, py, px + w, py, r); x.closePath(); }
+    function wrap(text, maxW) {
+      var words = String(text).split(' '), lines = [], cur = '';
+      words.forEach(function (w) { var t = cur ? cur + ' ' + w : w; if (x.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; });
+      if (cur) lines.push(cur);
+      return lines;
+    }
+    function fmt(v, pre) { return (pre || '') + Number(v).toLocaleString('en-US'); }
+    x.fillStyle = C.blush; x.fillRect(0, 0, W, H);
+    x.fillStyle = 'rgba(255,255,255,.75)';
+    x.beginPath(); x.arc(-40, 120, 300, 0, Math.PI * 2); x.fill();
+    x.beginPath(); x.arc(W + 20, H - 140, 280, 0, Math.PI * 2); x.fill();
+    x.save();
+    if (story) x.translate(0, 285);
+    rr(60, 60, 960, 1230, 52); x.fillStyle = C.paper; x.fill(); x.lineWidth = 12; x.strokeStyle = C.line; x.stroke();
+    var d = new Date(), mon = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][d.getMonth()];
+    x.textAlign = 'left'; x.textBaseline = 'alphabetic';
+    // Same words as the "Something good" section on the site
+    x.fillStyle = C.gold; x.font = '700 32px Karla, sans-serif';
+    x.fillText(('SOMETHING GOOD · AS OF ' + mon + ' ' + d.getDate()).split('').join(String.fromCharCode(8202)), 125, 140);
+    x.fillStyle = C.berry; x.font = '128px Parisienne, cursive'; x.fillText('So far', 118, 255);
+    x.fillStyle = C.ink; x.font = '72px Gloock, Georgia, serif'; x.fillText('the team has done', 125, 360);
+    // "Kindness Ahead" road sign, like Lucy's graphic
+    x.save(); x.translate(880, 235); x.rotate(Math.PI / 4);
+    rr(-88, -88, 176, 176, 22); x.fillStyle = C.ink; x.fill();
+    rr(-78, -78, 156, 156, 16); x.fillStyle = C.gold; x.fill();
+    x.restore();
+    x.save(); x.translate(880, 235); x.rotate(0.12); x.textAlign = 'center'; x.fillStyle = C.ink; x.font = '700 34px Karla, sans-serif';
+    x.fillText('Kindness', 0, -4); x.fillText('Ahead', 0, 36); x.restore();
+    // big number
+    var big = fmt(g.acts);
+    x.fillStyle = C.berry; x.font = '176px Gloock, Georgia, serif'; x.fillText(big, 120, 540);
+    var bw = x.measureText(big).width;
+    x.fillStyle = C.soft; x.font = '40px Karla, sans-serif';
+    var lines = wrap('good things and counting', 900 - bw - 30);
+    lines.slice(0, 3).forEach(function (l, i) { x.fillText(l, 120 + bw + 28, 530 - (lines.length - 1 - i) * 46); });
+    // every tile the site shows, in the site's order
+    var tiles = g.tiles.filter(function (t) { return t.value > 0; });
+    var top = 580, bottom = 1060;
+    if (tiles.length <= 4) {
+      var cols = tiles.length === 1 ? 1 : 2, rows = Math.ceil(tiles.length / cols), gap = 24;
+      var th = Math.min(220, (bottom - top - (rows - 1) * gap) / rows), tw = cols === 1 ? 840 : 408;
+      tiles.forEach(function (t, i) {
+        var tx = 120 + (i % cols) * (tw + gap), ty = top + Math.floor(i / cols) * (th + gap);
+        rr(tx, ty, tw, th, 40); x.fillStyle = '#fff'; x.fill(); x.lineWidth = 8; x.strokeStyle = C.tile; x.stroke();
+        x.fillStyle = C.berry; x.font = '84px Gloock, Georgia, serif'; x.fillText(fmt(t.value, t.prefix), tx + 36, ty + 100);
+        x.fillStyle = C.soft; x.font = '34px Karla, sans-serif';
+        wrap(t.label, tw - 72).slice(0, 2).forEach(function (l, k) { x.fillText(l, tx + 36, ty + 148 + k * 38); });
+      });
+      top = top + rows * (th + gap) - gap;
+    } else {
+      // more tiles than fit as cards: one white card holding two columns of number + label rows
+      var per = Math.ceil(tiles.length / 2), rh = Math.min(140, (bottom - top - 40) / per);
+      var nf = Math.round(Math.min(58, rh * 0.56)), lf = Math.round(Math.min(29, rh * 0.3));
+      rr(120, top, 840, per * rh + 40, 40); x.fillStyle = '#fff'; x.fill(); x.lineWidth = 8; x.strokeStyle = C.tile; x.stroke();
+      x.beginPath(); x.moveTo(540, top + 30); x.lineTo(540, top + per * rh + 10); x.lineWidth = 2; x.strokeStyle = C.tile; x.stroke();
+      // line the labels up within each column, after that column's widest number
+      x.font = nf + 'px Gloock, Georgia, serif';
+      var lxOff = [0, 0];
+      tiles.forEach(function (t, i) { var col = i < per ? 0 : 1; lxOff[col] = Math.max(lxOff[col], x.measureText(fmt(t.value, t.prefix)).width + 20); });
+      tiles.forEach(function (t, i) {
+        var col = i < per ? 0 : 1, row = col ? i - per : i;
+        var tx = 155 + col * 420, ty = top + 20 + row * rh, mid = ty + rh / 2;
+        x.fillStyle = C.berry; x.font = nf + 'px Gloock, Georgia, serif';
+        x.fillText(fmt(t.value, t.prefix), tx, mid + nf * 0.35);
+        var lx = tx + lxOff[col];
+        x.fillStyle = C.soft; x.font = lf + 'px Karla, sans-serif';
+        var ls = wrap(t.label, 375 - lxOff[col]).slice(0, 3);
+        ls.forEach(function (l, k) { x.fillText(l, lx, mid + lf * 0.35 + (k - (ls.length - 1) / 2) * lf * 1.12); });
+      });
+      top = top + per * rh + 40;
+    }
+    // reach line, same sentence as the site, numbers in berry
+    var y = top + 58;
+    if (g.countries > 1) {
+      var parts = [['From a wedding party in ', C.ink, '400'], [g.countries + ' countries', C.berry, '700']];
+      if (g.states) parts.push([' and ', C.ink, '400'], [g.states + (g.states === 1 ? ' state' : ' states'), C.berry, '700']);
+      parts.push(['.', C.ink, '400']);
+      var tot = 0;
+      parts.forEach(function (p) { x.font = p[2] + ' 36px Karla, sans-serif'; p.push(x.measureText(p[0]).width); tot += p[3]; });
+      var px = (W - tot) / 2;
+      parts.forEach(function (p) { x.font = p[2] + ' 36px Karla, sans-serif'; x.fillStyle = p[1]; x.fillText(p[0], px, y); px += p[3]; });
+    }
+    x.textAlign = 'center';
+    x.fillStyle = C.ink; x.font = '66px Gloock, Georgia, serif'; x.fillText('Want a seat at the table?', W / 2, 1200);
+    x.fillStyle = C.berry; x.font = '700 36px Karla, sans-serif'; x.fillText('Join Lucy’s street team · lucyhartfield.com/team', W / 2, 1255);
+    x.restore();
+    return c;
+  }
+
+  function shareTeamGood(story, btn) {
+    if (!lastGood) return;
+    var fontsReady = document.fonts && document.fonts.load ? Promise.all([document.fonts.load('128px Parisienne'), document.fonts.load('72px Gloock'), document.fonts.load('700 32px Karla'), document.fonts.load('38px Karla')]).catch(function () {}) : Promise.resolve();
+    busy(btn, true);
+    fontsReady.then(function () {
+      var name = story ? 'good-things-story.png' : 'good-things-post.png';
+      drawTeamGood(lastGood, story).toBlob(function (blob) {
+        busy(btn, false);
+        if (blob) shareFile(blob, name, 'Good things we put into the world');
+      }, 'image/png');
+    });
+  }
+
+  function shareFile(blob, name, title) {
+    var file = window.File ? new File([blob], name, { type: 'image/png' }) : null;
+    if (file && navigator.canShare && navigator.canShare({ files: [file] }) && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) {
+      navigator.share({ files: [file], title: title }).catch(function () {});
+      return;
+    }
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
   }
 
   function shareGood(n, btn) {
