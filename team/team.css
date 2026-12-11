@@ -708,3 +708,29 @@ a.st-pick { text-decoration: none; color: inherit; }
 .st-mynotes li { background: var(--pn); padding: .8rem 1rem; border-radius: 3px; box-shadow: 0 3px 8px -4px rgba(42,36,64,.4); }
 .st-mynotes li p { font-family: Caveat, 'Segoe Print', cursive; font-size: 1.3rem; line-height: 1.15; margin: 0 0 .4rem; color: #2A2440; }
 .st-mynotes li div { display: flex; justify-content: space-between; align-items: center; gap: .6rem; }
+
+/* Kindness page: Lucy's story */
+.st-why { padding: 3.5rem 0 3rem; }
+.st-why-grid { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 3.5rem; align-items: start; }
+.st-why-text { max-width: 62ch; }
+.st-why h2 { font-size: clamp(2.1rem, 4vw, 2.9rem); margin: .2rem 0 1rem; }
+.st-why h2 .st-script { font-size: 1.25em; }
+.st-why-lede { font: 400 1.5rem/1.35 var(--display); color: var(--ink); margin: 0 0 1.2rem; }
+.st-why-text > p, .st-why-more p { margin: 0 0 1.1rem; }
+.st-why-more { display: none; }
+.st-why.open .st-why-more { display: block; }
+.st-why.open .st-why-toggle { display: none; }
+.st-why-quote { margin: 2rem 0; padding: 0 0 0 1.4rem; border-left: 4px solid var(--berry); font: 400 1.75rem/1.25 var(--display); color: var(--berry); }
+.st-why-sign { font-family: var(--st-script); font-size: 2.6rem; color: var(--berry); margin: .2rem 0 1.6rem !important; line-height: 1; }
+.st-why-cta { background: var(--blush); border-radius: 18px; padding: 1.3rem 1.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.st-why-cta p { margin: 0 !important; font-weight: 700; }
+.st-why-photos { position: sticky; top: 1.5rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1.1rem .9rem; padding-top: 3.2rem; }
+.st-polaroid { margin: 0; background: #fff; padding: .55rem .55rem 0; box-shadow: 0 10px 24px -12px rgba(42,36,64,.45); transform: rotate(var(--r, 0deg)); }
+.st-polaroid:nth-child(2), .st-polaroid:nth-child(4) { margin-top: 1.6rem; }
+.st-polaroid img { aspect-ratio: 4 / 5; object-fit: cover; width: 100%; height: auto; }
+.st-polaroid figcaption { font-family: Caveat, 'Segoe Print', cursive; font-size: 1.15rem; line-height: 1.05; text-align: center; padding: .4rem .2rem .55rem; color: var(--ink); min-height: 3.1rem; display: flex; align-items: center; justify-content: center; }
+@media (max-width: 860px) {
+  .st-why-grid { grid-template-columns: 1fr; gap: 1.5rem; }
+  .st-why-photos { position: static; padding: .5rem .3rem 0; gap: 1rem .8rem; }
+  .st-polaroid figcaption { font-size: 1.05rem; min-height: 2.8rem; }
+}

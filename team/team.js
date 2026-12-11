@@ -278,7 +278,7 @@
       strip.hidden = false;
       strip.innerHTML = '<span class="st-good-heart" aria-hidden="true">♥</span><p><strong>Together we\'ve put ' + g.acts.toLocaleString('en-US') + ' good things into the world.</strong> ' +
         top.map(function (x) { return esc(x.prefix || '') + x.value.toLocaleString('en-US') + ' ' + esc(x.label); }).join(' &middot; ') +
-        ' &middot; <a href="/team/#good">See it all</a></p>';
+        ' &middot; <a href="/kindness/#good">See it all</a></p>';
     }
   }
 
@@ -462,6 +462,8 @@
     });
   }
   function initKindness() {
+    var wt = $('#st-why-toggle');
+    if (wt) wt.addEventListener('click', function () { $('#why').classList.add('open'); wt.setAttribute('aria-expanded', 'true'); });
     apiGet('tasks').then(function (t) { if (t && t.ok) renderGood(t.good); });
     if ($('#board')) apiGet('notes').then(renderNotes);
   }
@@ -1176,7 +1178,7 @@
     if (!n) return '';
     return '<div class="st-panel st-mygood" style="margin-top:1.2rem"><h2>\u2665 Your good things</h2>' +
       '<span class="st-mygood-n">' + n.toLocaleString('en-US') + '</span><p>' + (n === 1 ? 'good thing' : 'good things') + ' you\'ve put into the world with the team</p>' +
-      '<div class="st-share"><button type="button" class="st-btn st-small" id="st-good-dl">Make my share card</button><a class="st-btn st-small st-line" href="/kindness/">See the team\'s</a></div></div>';
+      '<div class="st-share"><button type="button" class="st-btn st-small" id="st-good-dl">Make my share card</button><a class="st-btn st-small st-line" href="/kindness/#good">See the team\'s</a></div></div>';
   }
 
   /* ---------- the member's own kindness board notes, with a way to take one down ---------- */
