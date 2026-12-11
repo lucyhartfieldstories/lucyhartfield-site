@@ -230,8 +230,10 @@
 
 
   /* ---------- "Good we've put into the world" tally ---------- */
+  var lastGood = null; // team-wide good things, kept for the share card
   function renderGood(g) {
     if (!g || !g.acts) return;
+    lastGood = g;
     var tiles = g.tiles.filter(function (x) { return x.value > 0; });
     var reach = g.countries > 1 ? 'From a wedding party in ' + plural(g.countries, 'country').replace('countrys', 'countries') + (g.states ? ' and ' + plural(g.states, 'state') : '') + '.' : '';
     var sec = $('#good');
@@ -301,6 +303,11 @@
       btn.textContent = open ? 'Fold the list back up' : label;
       if (!open) $('#todo').scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
+  }
+
+  /* ================= PUBLIC GOOD THINGS PAGE ================= */
+  function initKindness() {
+    apiGet('tasks').then(function (t) { if (t && t.ok) renderGood(t.good); });
   }
 
   /* ================= LANDING ================= */
@@ -989,6 +996,67 @@
     });
   }
 
+  /* ---------- "my good things" share card ---------- */
+  function goodHtml(me) {
+    var n = me.good ? me.good.acts : 0;
+    if (!n) return '';
+    return '<div class="st-panel st-mygood" style="margin-top:1.2rem"><h2>\u2665 Your good things</h2>' +
+      '<span class="st-mygood-n">' + n.toLocaleString('en-US') + '</span><p>' + (n === 1 ? 'good thing' : 'good things') + ' you\'ve put into the world with the team</p>' +
+      '<div class="st-share"><button type="button" class="st-btn st-small" id="st-good-dl">Make my share card</button><a class="st-btn st-small st-line" href="/kindness/">See the team\'s</a></div></div>';
+  }
+
+  /* Draws a 1080x1920 story image of the member's good things. */
+  function drawGood(n) {
+    var W = 1080, H = 1920, c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    var x = c.getContext('2d');
+    var C = { blush: '#F6D6DC', paper: '#FFF7F8', berry: '#8C2F4B', gold: '#C9A46A', ink: '#2A2440', soft: '#564E6B', line: '#EFC3CD' };
+    function rr(px, py, w, h, r) { x.beginPath(); x.moveTo(px + r, py); x.arcTo(px + w, py, px + w, py + h, r); x.arcTo(px + w, py + h, px, py + h, r); x.arcTo(px, py + h, px, py, r); x.arcTo(px, py, px + w, py, r); x.closePath(); }
+    x.fillStyle = C.blush; x.fillRect(0, 0, W, H);
+    [[120, 170, 64, -0.3], [960, 260, 48, 0.25], [140, 1700, 52, 0.2], [930, 1760, 70, -0.2], [880, 120, 30, 0.1]].forEach(function (h) {
+      x.save(); x.translate(h[0], h[1]); x.rotate(h[3]); x.fillStyle = 'rgba(140,47,75,.22)'; x.font = h[2] + 'px sans-serif'; x.textAlign = 'center'; x.fillText('\u2665', 0, 0); x.restore();
+    });
+    rr(90, 300, W - 180, 1300, 48); x.fillStyle = C.paper; x.fill();
+    x.lineWidth = 4; x.strokeStyle = C.line; x.stroke();
+    x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+    x.fillStyle = C.gold; x.font = '700 30px Karla, sans-serif';
+    x.fillText('LUCY HARTFIELD STREET TEAM'.split('').join(String.fromCharCode(8202)), W / 2, 420);
+    x.fillStyle = C.ink; x.font = '80px Gloock, Georgia, serif'; x.fillText('I\'ve put', W / 2, 600);
+    var num = n.toLocaleString('en-US'), size = num.length > 3 ? 260 : 340;
+    x.fillStyle = C.berry; x.font = size + 'px Gloock, Georgia, serif'; x.fillText(num, W / 2, 600 + size * 0.95);
+    var y = 600 + size * 0.95 + 120;
+    x.fillStyle = C.ink; x.font = '76px Gloock, Georgia, serif';
+    x.fillText(n === 1 ? 'good thing' : 'good things', W / 2, y); x.fillText('into the world', W / 2, y + 92);
+    x.fillStyle = C.berry; x.font = '60px sans-serif'; x.fillText('\u2665', W / 2, y + 200);
+    if (lastGood && lastGood.acts) {
+      x.fillStyle = C.soft; x.font = '38px Karla, sans-serif';
+      x.fillText('Together, our team is at ' + lastGood.acts.toLocaleString('en-US') + ' and counting.', W / 2, y + 300);
+    }
+    x.fillStyle = C.berry; x.font = '700 40px Karla, sans-serif'; x.fillText('Join us: lucyhartfield.com/kindness', W / 2, 1520);
+    return c;
+  }
+
+  function shareGood(n, btn) {
+    var fontsReady = document.fonts && document.fonts.load ? Promise.all([document.fonts.load('80px Gloock'), document.fonts.load('700 30px Karla'), document.fonts.load('38px Karla')]).catch(function () {}) : Promise.resolve();
+    busy(btn, true);
+    fontsReady.then(function () {
+      var name = 'my-good-things.png';
+      drawGood(n).toBlob(function (blob) {
+        busy(btn, false);
+        if (!blob) return;
+        var file = window.File ? new File([blob], name, { type: 'image/png' }) : null;
+        if (file && navigator.canShare && navigator.canShare({ files: [file] }) && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) {
+          navigator.share({ files: [file], title: 'My good things' }).catch(function () {});
+          return;
+        }
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob); a.download = name;
+        document.body.appendChild(a); a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+      }, 'image/png');
+    });
+  }
+
   function renderDash(me) {
     var p = progressFor(me);
     var hist = me.logs.length ? me.logs.map(function (l) {
@@ -1011,7 +1079,7 @@
       '<div class="st-progress"><div class="st-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(p.pct) + '"><span id="st-barfill"></span></div><p>' + esc(p.text) + '</p></div>' +
       '<div class="st-stats"><div><strong>#' + me.rank + '</strong><span>of ' + me.members + '</span></div><div><strong>' + me.referrals.credited + '</strong><span>plus-ones</span></div><div data-deadline="' + nextDeadline(me.deadlines) + '" data-closed="Done"><strong data-left>&nbsp;</strong><span>to ' + DEADLINE_NAMES[nextDeadline(me.deadlines)] + '</span></div></div>' +
       '<div class="actions" style="justify-content:center;margin-top:1.3rem"><a class="st-btn" href="/team/log/">Log hearts</a></div></div>' +
-      bingoHtml(me) +
+      bingoHtml(me) + goodHtml(me) +
       '<div style="margin-top:1.2rem">' + ladderHtml(me) + '</div>' +
       '<div class="st-panel" style="margin-top:1.2rem"><h2>Your hearts</h2><table class="st-history"><thead><tr><th>Date</th><th>Task</th><th style="text-align:right">Hearts</th></tr></thead><tbody>' + hist + '</tbody></table></div>' +
       '</div><div class="st-side-stack">' +
@@ -1046,6 +1114,8 @@
         showMsg(nm, 'Saved!', 'ok');
       });
     });
+    var gdl = $('#st-good-dl');
+    if (gdl) gdl.addEventListener('click', function () { shareGood(me.good.acts, gdl); });
     var bdl = $('#st-bingo-dl');
     if (bdl) bdl.addEventListener('click', function () { downloadBingo(me.progress.bonuses.bingo, bdl); });
     if (location.hash === '#bingo' && $('#bingo')) setTimeout(function () { $('#bingo').scrollIntoView({ behavior: 'smooth' }); }, 300);
@@ -1093,5 +1163,6 @@
     if (page === 'landing') initLanding();
     if (page === 'log') initLog();
     if (page === 'hearts') initHearts();
+    if (page === 'kindness') initKindness();
   });
 })();

@@ -29,7 +29,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gloock&family=Karla:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/styles.css?v=17">
+<link rel="stylesheet" href="/styles.css?v=18">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -342,7 +342,7 @@
     fetch('https://lucy-street-team.lucyhartfieldstories.workers.dev/api?action=tasks').then(function (r) { return r.json(); }).then(function (t) {
       var g = t && t.good;
       if (!g || !g.acts) return;
-      el.textContent = '\u2665 So far the team has put ' + g.acts.toLocaleString('en-US') + ' good things into the world' + (g.countries > 1 ? ', from ' + g.countries + ' countries.' : '.');
+      el.innerHTML = '\u2665 So far the team has put ' + g.acts.toLocaleString('en-US') + ' good things into the world' + (g.countries > 1 ? ', from ' + g.countries + ' countries.' : '.') + ' <a href="/kindness/">See them</a>';
       el.hidden = false;
     }).catch(function () {});
   })();

@@ -879,3 +879,16 @@
   .char-cards .role { display: block; color: var(--vine); font-weight: 700; font-size: .9rem; margin-bottom: .5rem; }
   .char-cards p { margin: 0; color: var(--ink-soft); }
   .char-cards .more { display: inline-block; margin-top: .7rem; font-weight: 700; color: var(--berry); }
+
+/* Letters: list and single letter */
+.letter-list { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: 1rem; }
+.letter-list a { display: block; background: #fff; border: 1px solid #F3D3DA; border-radius: 16px; padding: 1.1rem 1.3rem; text-decoration: none; color: var(--ink); }
+.letter-list a:hover { border-color: var(--berry); }
+.letter-date { display: block; font: 700 .78rem/1 var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--berry); margin-bottom: .45rem; }
+.letter-list strong { display: block; font: 400 1.5rem/1.2 var(--display); }
+.letter-sum { display: block; margin-top: .35rem; color: var(--ink-soft); }
+.letter h2 { font: 400 1.6rem/1.2 var(--display); margin: 2rem 0 .7rem; color: var(--ink); }
+.letter ul { margin: 0 0 1.1rem; padding-left: 1.2rem; color: var(--ink-soft); }
+.letter li { margin-bottom: .6rem; }
+.letter li strong { color: var(--ink); }
+.letter-back { margin-top: 2rem; }

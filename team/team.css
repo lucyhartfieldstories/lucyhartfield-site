@@ -661,3 +661,13 @@ a.st-pick { text-decoration: none; color: inherit; }
 
 /* kindness past the cap: tally only */
 .st-tally-note{margin:0 0 1rem;padding:.75rem .9rem;border-radius:12px;background:#FDEFF2;color:#6E2139;font-size:.95rem;line-height:1.45}
+
+/* public good things page + link */
+.st-good-more { text-align: center; margin: .9rem 0 0; }
+.st-good-more a { color: var(--berry); font-weight: 700; }
+.st-kind-join h2 { font: 400 clamp(2rem, 5vw, 2.8rem)/1.1 var(--display); margin: 0 0 .8rem; }
+.st-kind-join .actions { display: flex; flex-wrap: wrap; gap: .7rem; }
+/* "your good things" card on the seat page */
+.st-mygood { text-align: center; }
+.st-mygood .st-mygood-n { display: block; font: 400 3.6rem/1 var(--display); color: var(--berry); margin: .3rem 0 .2rem; }
+.st-mygood .st-share { justify-content: center; }
