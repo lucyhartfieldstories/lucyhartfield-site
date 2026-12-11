@@ -590,6 +590,18 @@
       '<button type="button" class="st-linkbtn" data-signout>Not you?</button></div>';
   }
 
+  /* The text box on "tell us where" tasks. Most want a place; a few want a book or a film. */
+  var LOC_FIELDS = {
+    indie_read: { label: 'Book title and author', ph: 'Example: Title by Author Name', ask: 'Add the book title and author.' },
+    romcom_night: { label: 'Which book or film?', ph: 'Example: Title by Author Name', ask: 'Add which book or film.' },
+    indie_library: { label: 'Your library and the book you asked for', ph: 'Example: Main Street Library, Title by Author Name', ask: 'Add your library and the book you asked for.' },
+    kind_cards: { label: 'Where are they going?', ph: 'Example: a local senior home', ask: 'Add where your cards are going.' },
+    lfl_drop: { label: 'Where is it? <span class="st-hint">(neighborhood and city is plenty)</span>', ph: 'Example: Linden Hills, Minneapolis', ask: 'Add where the Little Free Library is.' }
+  };
+  function locField(t) {
+    return LOC_FIELDS[t.id] || { label: 'Name of the place <span class="st-hint">(the place and the city)</span>', ph: 'Example: Pages &amp; Co, Duluth', ask: 'Add the name of the place.' };
+  }
+
   /* ================= LOG HEARTS ================= */
   function initLog() {
     var root = $('#st-log');
@@ -768,7 +780,7 @@
     if (needsLoc) {
             html += t.id === 'game_share'
         ? '<div class="st-field"><label for="lg-loc">Which game?</label><select id="lg-loc" name="location"><option value="">Pick one</option><option>Lila or Nate quiz</option><option>Cake tasting</option><option>Seating chart puzzle</option></select></div>'
-        : '<div class="st-field"><label for="lg-loc">Name of the place <span class="st-hint">(the place and the city)</span></label><input id="lg-loc" name="location" type="text" maxlength="120" placeholder="Example: Pages &amp; Co, Duluth"></div>';
+        : '<div class="st-field"><label for="lg-loc">' + locField(t).label + '</label><input id="lg-loc" name="location" type="text" maxlength="120" placeholder="' + locField(t).ph + '"></div>';
     }
     var fx = t.needs === 'details' ? (t.fields || {}) : null;
     if (fx && fx.who) {
@@ -868,7 +880,7 @@
       var count = f.count ? parseInt(f.count.value, 10) : 1;
       if (t.unit === 'count' && (!count || count < 1)) { showMsg(m, 'How many did you do?'); return; }
       if (t.needs === 'note' && f.note.value.trim().length < 15) { showMsg(m, 'Tell us a little about what you did (a sentence or two).'); f.note.focus(); return; }
-      if (needsLoc && !loc) { showMsg(m, 'Add the name of the place.'); f.location.focus(); return; }
+      if (needsLoc && !loc) { showMsg(m, locField(t).ask); f.location.focus(); return; }
       if (t.needs === 'link' && !link) { showMsg(m, 'Paste the link to your post.'); f.link.focus(); return; }
       var who = f.querySelector('input[name=who]:checked');
       if (fx && fx.who && !who) { showMsg(m, 'Pick an answer for "' + fx.who.label + '"'); return; }
