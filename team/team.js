@@ -1167,6 +1167,33 @@
       '<div class="st-share"><button type="button" class="st-btn st-small" id="st-good-dl">Make my share card</button><a class="st-btn st-small st-line" href="/kindness/">See the team\'s</a></div></div>';
   }
 
+  /* ---------- the member's own kindness board notes, with a way to take one down ---------- */
+  function myNotesHtml(notes) {
+    if (!notes || !notes.length) return '';
+    return '<div class="st-panel st-mynotes" style="margin-top:1.2rem"><h2>\ud83d\udccc Your notes on the board</h2>' +
+      '<p class="st-fine">Changed your mind about one? Take it down and it comes off the <a href="/kindness/#board">kindness board</a> within a couple of minutes.</p><ul>' +
+      notes.map(function (n) {
+        return '<li class="st-pn-' + esc(n.color) + '"><p>' + esc(n.text) + '</p><div><span class="st-fine">' + esc(n.date) + '</span>' +
+          '<button type="button" class="st-linkbtn" data-unpin="' + esc(n.id) + '">Take it down</button></div></li>';
+      }).join('') + '</ul></div>';
+  }
+  function bindUnpin(c) {
+    var box = $('#st-mynotes');
+    if (!box) return;
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-unpin]');
+      if (!b) return;
+      if (b.getAttribute('data-sure') !== '1') { b.setAttribute('data-sure', '1'); b.textContent = 'Tap again to take it down'; return; }
+      busy(b, true); b.textContent = 'Taking it down...';
+      api('unpin', { email: c.email, code: c.code, noteId: b.getAttribute('data-unpin') }).then(function (res) {
+        if (!res.ok) { busy(b, false); b.removeAttribute('data-sure'); b.textContent = 'Take it down'; alertMsg(b, res.error || 'Something went wrong.'); return; }
+        box.innerHTML = myNotesHtml(res.notes) || '<div class="st-panel" style="margin-top:1.2rem"><p class="st-fine" style="margin:0">Your note is down. \u2665</p></div>';
+        var cm = cachedMe(c); if (cm) { cm.notes = res.notes; saveMe(c, cm); }
+      });
+    });
+  }
+  function alertMsg(el, text) { var p = document.createElement('p'); p.className = 'st-fine'; p.style.color = 'var(--berry)'; p.textContent = text; el.parentNode.appendChild(p); }
+
   /* Draws a 1080x1920 story image of the member's good things. */
   function drawGood(n) {
     var W = 1080, H = 1920, c = document.createElement('canvas');
@@ -1362,7 +1389,7 @@
       '<div class="st-progress"><div class="st-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(p.pct) + '"><span id="st-barfill"></span></div><p>' + esc(p.text) + '</p></div>' +
       '<div class="st-stats"><div><strong>#' + me.rank + '</strong><span>of ' + me.members + '</span></div><div><strong>' + me.referrals.credited + '</strong><span>plus-ones</span></div><div data-deadline="' + nextDeadline(me.deadlines) + '" data-closed="Done"><strong data-left>&nbsp;</strong><span>to ' + DEADLINE_NAMES[nextDeadline(me.deadlines)] + '</span></div></div>' +
       '<div class="actions" style="justify-content:center;margin-top:1.3rem"><a class="st-btn" href="/team/log/">Log hearts</a></div></div>' +
-      bingoHtml(me) + goodHtml(me) +
+      bingoHtml(me) + goodHtml(me) + '<div id="st-mynotes">' + myNotesHtml(me.notes) + '</div>' +
       '<div style="margin-top:1.2rem">' + ladderHtml(me) + '</div>' +
       '<div class="st-panel" style="margin-top:1.2rem"><h2>Your hearts</h2><table class="st-history"><thead><tr><th>Date</th><th>Task</th><th style="text-align:right">Hearts</th></tr></thead><tbody>' + hist + '</tbody></table></div>' +
       '</div><div class="st-side-stack">' +
@@ -1399,6 +1426,7 @@
     });
     var gdl = $('#st-good-dl');
     if (gdl) gdl.addEventListener('click', function () { shareGood(me.good.acts, gdl); });
+    bindUnpin(creds());
     var bdl = $('#st-bingo-dl');
     if (bdl) bdl.addEventListener('click', function () { downloadBingo(me.progress.bonuses.bingo, bdl); });
     if (location.hash === '#bingo' && $('#bingo')) setTimeout(function () { $('#bingo').scrollIntoView({ behavior: 'smooth' }); }, 300);

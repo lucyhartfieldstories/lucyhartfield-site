@@ -704,3 +704,7 @@ a.st-pick { text-decoration: none; color: inherit; }
 @media (max-width: 600px) { .st-kboard { grid-template-columns: repeat(2, 1fr); padding: 1.4rem .9rem; gap: 1.3rem .9rem; } .st-pnote p { font-size: 1.2rem; } .st-pnote { min-height: 7.5rem; padding: 1.3rem .75rem .8rem; } }
 @media (prefers-reduced-motion: no-preference) { .st-pnote { transition: transform .2s; } .st-pnote:hover { transform: rotate(0deg) scale(1.04); z-index: 1; } }
 .st-btn[hidden] { display: none; }
+.st-mynotes ul { list-style: none; margin: .8rem 0 0; padding: 0; display: grid; gap: .8rem; }
+.st-mynotes li { background: var(--pn); padding: .8rem 1rem; border-radius: 3px; box-shadow: 0 3px 8px -4px rgba(42,36,64,.4); }
+.st-mynotes li p { font-family: Caveat, 'Segoe Print', cursive; font-size: 1.3rem; line-height: 1.15; margin: 0 0 .4rem; color: #2A2440; }
+.st-mynotes li div { display: flex; justify-content: space-between; align-items: center; gap: .6rem; }
