@@ -331,8 +331,139 @@
   }
 
   /* ================= PUBLIC GOOD THINGS PAGE ================= */
+  /* ---------- kindness board (post-it notes) ---------- */
+  var PIN_COLORS = [['yellow', 'Yellow'], ['pink', 'Pink'], ['green', 'Green'], ['blue', 'Blue'], ['peach', 'Peach']];
+  function pinField(state) {
+    var nm = state.me && state.me.member ? (state.me.member.displayName || state.me.member.firstName) : '';
+    return '<div class="st-field st-pinbox"><label for="lg-board">Pin a note to the kindness board <span class="st-hint">(optional)</span></label>' +
+      '<p class="st-fine" style="margin:0 0 .5rem">A line or two about what you did. It goes up on the <a href="/kindness/#board" target="_blank">kindness board</a> for everyone to see, so leave out names, places, and anything private.</p>' +
+      '<textarea id="lg-board" name="board" maxlength="200" rows="3"></textarea>' +
+      '<button type="button" class="st-linkbtn" id="lg-board-copy" hidden>Use what I wrote above</button>' +
+      '<div class="st-pinopts"><div class="st-swatches" role="radiogroup" aria-label="Note color">' +
+      PIN_COLORS.map(function (c, i) { return '<label class="st-swatch st-pn-' + c[0] + '"><input type="radio" name="pincolor" value="' + c[0] + '"' + (i === 0 ? ' checked' : '') + '><span class="st-sr">' + c[1] + '</span></label>'; }).join('') +
+      '</div><span class="st-fine" id="lg-board-n">200 left</span></div>' +
+      (nm ? '<label class="st-check"><input type="checkbox" name="pinsign" checked> Sign it as ' + esc(nm) + '</label>' : '') +
+      '</div>';
+  }
+  function bindPin(f) {
+    if (!f.board) return;
+    var n = $('#lg-board-n'), box = f.board;
+    var tint = function () { var c = f.querySelector('input[name=pincolor]:checked'); box.className = box.value.trim() && c ? 'st-pn-' + c.value : ''; };
+    var count = function () { n.textContent = (200 - box.value.length) + ' left'; tint(); };
+    box.addEventListener('input', count);
+    var cp = $('#lg-board-copy'), src = f.note;
+    if (cp && src) {
+      var showCp = function () { cp.hidden = !src.value.trim() || !!box.value.trim(); };
+      src.addEventListener('input', showCp); box.addEventListener('input', showCp);
+      cp.addEventListener('click', function () { box.value = src.value.trim().replace(/\s+/g, ' ').slice(0, 200); count(); showCp(); box.focus(); });
+    }
+    $all('input[name=pincolor]', f).forEach(function (r) { r.addEventListener('change', tint); });
+  }
+  function noteTilt(id) { var h = 0; for (var i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) | 0; return ((Math.abs(h) % 7) - 3) * 0.9; }
+  function renderNotes(res) {
+    var sec = $('#board');
+    if (!sec || !res || !res.ok) return;
+    sec.hidden = false;
+    var wall = $('#st-kboard'), more = $('#st-kboard-more'), shown = 0, notes = res.notes || [];
+    $('#st-kboard-count').textContent = notes.length ? plural(notes.length, 'note') + ' and counting' : '';
+    if (!notes.length) { wall.innerHTML = '<p class="st-kboard-empty">No notes yet. Log something good and be the first to pin one!</p>'; more.hidden = true; return; }
+    var batch = function () {
+      var next = notes.slice(shown, shown + 60);
+      wall.insertAdjacentHTML('beforeend', next.map(function (n) {
+        return '<li class="st-pnote st-pn-' + esc(n.color) + '" style="--tilt:' + noteTilt(n.id) + 'deg"><p>' + esc(n.text) + '</p>' +
+          '<span class="st-pnote-by">' + (n.name ? esc(n.name) : 'A wedding party member') + (n.date ? ' \u00b7 ' + esc(n.date) : '') + '</span></li>';
+      }).join(''));
+      shown += next.length;
+      more.hidden = shown >= notes.length;
+    };
+    batch();
+    more.onclick = batch;
+    lastNotes = res;
+    var acts = $('#st-kboard-actions');
+    if (acts && !acts.getAttribute('data-ready')) {
+      acts.hidden = false; acts.setAttribute('data-ready', '1');
+      $('#st-kboard-post').addEventListener('click', function (e) { shareBoard(false, e.currentTarget); });
+      $('#st-kboard-story').addEventListener('click', function (e) { shareBoard(true, e.currentTarget); });
+    }
+  }
+  var lastNotes = null;
+  var PN_HEX = { yellow: '#FFF1A8', pink: '#FFD3DE', green: '#D4F0C8', blue: '#CFE6F7', peach: '#FFDCC2' };
+  /* The board as an Instagram post (1080x1350, 9 notes) or story (1080x1920, 12 notes). Shorter, newer notes first so they read well. */
+  function drawBoard(res, story) {
+    var W = 1080, H = story ? 1920 : 1350, rows = story ? 4 : 3, c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    var x = c.getContext('2d');
+    var C = { blush: '#F6D6DC', berry: '#8C2F4B', gold: '#C9A46A', ink: '#2A2440', soft: '#564E6B' };
+    function rr(px, py, w, h, r) { x.beginPath(); x.moveTo(px + r, py); x.arcTo(px + w, py, px + w, py + h, r); x.arcTo(px + w, py + h, px, py + h, r); x.arcTo(px, py + h, px, py, r); x.arcTo(px, py, px + w, py, r); x.closePath(); }
+    function wrap(text, maxW) {
+      var words = String(text).split(' '), lines = [], cur = '';
+      words.forEach(function (w) { var t = cur ? cur + ' ' + w : w; if (x.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; });
+      if (cur) lines.push(cur);
+      return lines;
+    }
+    var want = rows * 3, all = res.notes || [];
+    var pick = all.filter(function (n) { return n.text.length <= 110; }).slice(0, want);
+    if (pick.length < want) pick = pick.concat(all.filter(function (n) { return n.text.length > 110; }).slice(0, want - pick.length));
+    x.fillStyle = C.blush; x.fillRect(0, 0, W, H);
+    if (story) x.translate(0, 170);
+    x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+    x.fillStyle = C.gold; x.font = '700 30px Karla, sans-serif';
+    x.fillText('THE KINDNESS BOARD'.split('').join(String.fromCharCode(8202)), W / 2, 92);
+    x.font = '96px Parisienne, cursive'; var a = 'Notes ', aw = x.measureText(a).width;
+    x.font = '64px Gloock, Georgia, serif'; var b = 'from the wedding party', bw = x.measureText(b).width;
+    var sx = (W - aw - bw) / 2;
+    x.textAlign = 'left';
+    x.fillStyle = C.berry; x.font = '96px Parisienne, cursive'; x.fillText(a, sx, 190);
+    x.fillStyle = C.ink; x.font = '64px Gloock, Georgia, serif'; x.fillText(b, sx + aw, 190);
+    x.textAlign = 'center'; x.fillStyle = C.berry; x.font = '700 32px Karla, sans-serif';
+    x.fillText(res.count.toLocaleString('en-US') + (res.count === 1 ? ' note' : ' notes') + ' and counting', W / 2, 250);
+    // cork board
+    var bx = 50, by = 290, bwid = 980, bh = rows * 262 + 70;
+    rr(bx, by, bwid, bh, 26); x.fillStyle = '#A87A4E'; x.fill();
+    rr(bx + 14, by + 14, bwid - 28, bh - 28, 16); x.fillStyle = '#C89F72'; x.fill();
+    x.save(); rr(bx + 14, by + 14, bwid - 28, bh - 28, 16); x.clip();
+    x.fillStyle = 'rgba(90,60,30,.16)';
+    for (var dy = by + 20; dy < by + bh; dy += 16) for (var dx = bx + 20; dx < bx + bwid; dx += 16) { x.beginPath(); x.arc(dx, dy, 1.4, 0, Math.PI * 2); x.fill(); }
+    x.restore();
+    var nw = 280, nh = 232, gx = (bwid - 3 * nw) / 4;
+    pick.forEach(function (n, i) {
+      var cx = bx + gx + (i % 3) * (nw + gx) + nw / 2, cy = by + 50 + Math.floor(i / 3) * 262 + nh / 2;
+      x.save(); x.translate(cx, cy); x.rotate(noteTilt(n.id) * Math.PI / 180);
+      x.shadowColor = 'rgba(42,36,64,.35)'; x.shadowBlur = 14; x.shadowOffsetY = 7;
+      x.fillStyle = PN_HEX[n.color] || PN_HEX.yellow; x.fillRect(-nw / 2, -nh / 2, nw, nh);
+      x.shadowColor = 'transparent';
+      x.textAlign = 'left'; x.fillStyle = C.ink;
+      var size = 34, lines;
+      do { x.font = '600 ' + size + 'px Caveat, cursive'; lines = wrap(n.text, nw - 40); size -= 2; } while (lines.length * (size + 2) * 1.05 > nh - 80 && size > 20);
+      var lh = (size + 2) * 1.05;
+      lines.forEach(function (l, k) { x.fillText(l, -nw / 2 + 20, -nh / 2 + 44 + k * lh); });
+      x.fillStyle = C.soft; x.font = '20px Karla, sans-serif';
+      x.fillText(n.name || 'A wedding party member', -nw / 2 + 20, nh / 2 - 20);
+      // pin
+      var g = x.createRadialGradient(-3, -nh / 2 - 3, 1, 0, -nh / 2, 12); g.addColorStop(0, '#E26A8C'); g.addColorStop(1, C.berry);
+      x.fillStyle = g; x.beginPath(); x.arc(0, -nh / 2 + 2, 11, 0, Math.PI * 2); x.fill();
+      x.restore();
+    });
+    var fy = by + bh + 95;
+    x.textAlign = 'center';
+    x.fillStyle = C.ink; x.font = '60px Gloock, Georgia, serif'; x.fillText('Want to pin one?', W / 2, fy);
+    x.fillStyle = C.berry; x.font = '700 34px Karla, sans-serif'; x.fillText('Join Lucy\u2019s street team \u00b7 lucyhartfield.com/team', W / 2, fy + 56);
+    return c;
+  }
+  function shareBoard(story, btn) {
+    if (!lastNotes || !lastNotes.count) return;
+    var ready = document.fonts && document.fonts.load ? Promise.all([document.fonts.load('600 34px Caveat'), document.fonts.load('96px Parisienne'), document.fonts.load('64px Gloock'), document.fonts.load('700 30px Karla')]).catch(function () {}) : Promise.resolve();
+    busy(btn, true);
+    ready.then(function () {
+      drawBoard(lastNotes, story).toBlob(function (blob) {
+        busy(btn, false);
+        if (blob) shareFile(blob, story ? 'kindness-board-story.png' : 'kindness-board-post.png', 'The kindness board');
+      }, 'image/png');
+    });
+  }
   function initKindness() {
     apiGet('tasks').then(function (t) { if (t && t.ok) renderGood(t.good); });
+    if ($('#board')) apiGet('notes').then(renderNotes);
   }
 
   /* ================= LANDING ================= */
@@ -663,6 +794,7 @@
     html += (noteReq ? '<div class="st-field"><label for="lg-note">' + esc(fx.note.label) + ' <span class="st-hint">(a sentence is plenty, no names)</span></label><textarea id="lg-note" name="note" maxlength="300"></textarea></div>'
         : t.needs === 'note' ? '<div class="st-field"><label for="lg-note">Tell us what you did <span class="st-hint">(a sentence or two, no names)</span></label><textarea id="lg-note" name="note" maxlength="300" placeholder="I paid for the coffee of the person behind me..."></textarea></div>'
         : '<div class="st-field"><label for="lg-note">Anything we should know? <span class="st-hint">(optional)</span></label><textarea id="lg-note" name="note" maxlength="300"></textarea></div>') +
+      (t.section === TALLY_SECTION ? pinField(state) : '') +
       (tallyOk && left > 0 ? '<p class="st-fine" id="lg-tally" hidden></p>' : '') +
       '<div class="st-msg" id="lg-msg"></div>' +
       '<button class="st-btn st-wide" type="submit"><span class="st-spinner"></span>' + (tallyOk && left === 0 ? 'Add it to the tally' : 'Add my hearts') + '</button>' +
@@ -672,6 +804,7 @@
     $('#st-back').addEventListener('click', function () { renderPicker(state); });
 
     var f = $('#st-log-form'), m = $('#lg-msg'), shots = [], busyShots = 0, tallyConfirmed = false;
+    bindPin(f);
     var shotCap = function () { return t.unit === 'count' ? Math.min(MAX_SHOTS, maxCount) : 1; };
     $all('[data-step]', f).forEach(function (b) {
       b.addEventListener('click', function () {
@@ -742,6 +875,8 @@
       var amt = f.amount ? f.amount.value.trim() : '';
       if (fx && fx.amount && fx.amount.required && !(Number(amt) > 0)) { showMsg(m, fx.amount.kind === 'minutes' ? 'About how many minutes did you talk?' : 'About how much did you give?'); f.amount.focus(); return; }
       if (noteReq && f.note.value.trim().length < 8) { showMsg(m, 'Tell us a little about it (a sentence is plenty).'); f.note.focus(); return; }
+      var pin = f.board ? f.board.value.trim().replace(/\s+/g, ' ') : '';
+      if (pin && pin.length < 3) { showMsg(m, 'Your board note looks empty. Add a few words, or clear the box.'); f.board.focus(); return; }
       if (busyShots) { showMsg(m, 'One sec, your pictures are still getting ready.'); return; }
       if (t.needs === 'screenshot' && !shots.length) { showMsg(m, 'Add a screenshot first.'); return; }
       if ((t.needs === 'link_or_screenshot' || needsLoc) && !link && !shots.length) { showMsg(m, 'Add a picture or a link.'); return; }
@@ -751,6 +886,7 @@
       busy(btn, true);
       var tally = tallyOk && left != null && (left === 0 || count > left || tallyConfirmed);
       api('log', { tally: tally, email: state.c.email, code: state.c.code, taskId: t.id, count: count, link: link, location: who ? who.value : loc, amount: amt, note: f.note.value.trim(),
+        boardNote: pin, boardColor: pin ? (f.querySelector('input[name=pincolor]:checked') || {}).value : '', boardSign: pin ? !!(f.pinsign && f.pinsign.checked) : true,
         files: shots.map(function (x) { return { mime: x.mime, data: x.data }; }) }).then(function (res) {
         busy(btn, false);
         if (!res.ok) { if (res.tallyOffer) tallyConfirmed = true; showMsg(m, res.error); return; }
@@ -767,6 +903,7 @@
       '<p class="st-big" id="st-plus">' + (res.status === 'Tally' ? '\u2665' : '+' + res.hearts) + '</p>' +
       '<p>' + esc(res.status === 'Tally' || res.tally ? res.message : res.status === 'Approved' ? 'You now have ' + hearts(res.total) + '.' : res.message) + '</p>' +
       '<p class="st-fine">' + esc(t.label) + '</p>' +
+      (res.pinned ? '<p class="st-pinned">\ud83d\udccc Your note is on the <a href="/kindness/#board">kindness board</a>.</p>' : '') +
       '<div class="actions" style="justify-content:center;margin-top:1.3rem"><button type="button" class="st-btn" id="st-again">Log something else</button><a class="st-btn st-line" href="/team/hearts/">See my seat</a></div>' +
       '</div></div>';
     setTimeout(function () { burstFrom($('#st-plus')); }, 120);

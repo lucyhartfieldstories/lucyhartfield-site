@@ -26,10 +26,10 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Gloock&family=Karla:ital,wght@0,400;0,500;0,700;1,400&family=Parisienne&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=Karla:ital,wght@0,400;0,500;0,700;1,400&family=Parisienne&family=Caveat:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css?v=19">
-<link rel="stylesheet" href="/team/team.css?v=43">
-<script src="/team/team.js?v=44" defer></script>
+<link rel="stylesheet" href="/team/team.css?v=44">
+<script src="/team/team.js?v=46" defer></script>
 </head>
 <body class="st-page" data-st="kindness">
 <nav class="topnav" aria-label="Main">
@@ -70,10 +70,23 @@
       <div class="st-good-actions" id="st-good-actions" hidden><button type="button" class="st-btn st-small" id="st-good-post">Share as a post</button><button type="button" class="st-btn st-small st-line" id="st-good-story">Share as a story</button></div>
     </div>
   </section>
+  <section id="board" class="st-kboard-sec" hidden>
+    <div class="wrap">
+      <div class="st-center">
+        <p class="st-kicker">The kindness board</p>
+        <h2><span class="st-script">Notes</span> from the wedding party</h2>
+        <p class="st-intro">When members log something good, they can pin a note about it here. It's meant to fill up.</p>
+        <p class="st-kboard-count" id="st-kboard-count"></p>
+      </div>
+      <ul class="st-kboard" id="st-kboard"></ul>
+      <p class="st-center"><button type="button" class="st-btn st-line st-small" id="st-kboard-more" hidden>Show more notes</button></p>
+      <div class="st-good-actions" id="st-kboard-actions" hidden><button type="button" class="st-btn st-small" id="st-kboard-post">Share the board as a post</button><button type="button" class="st-btn st-small st-line" id="st-kboard-story">Share as a story</button></div>
+    </div>
+  </section>
   <section class="st-kind-join">
     <div class="wrap st-center">
       <h2>Want to add yours?</h2>
-      <p class="st-intro">Join the street team (it's free) and log the kind things you already do. You'll earn hearts toward prizes, and every one lands in the totals above.</p>
+      <p class="st-intro">Join the street team (it's free) and log the kind things you already do. You'll earn hearts toward prizes, and every one lands in the totals and on the board above.</p>
       <div class="actions" style="justify-content:center"><a class="st-btn" href="/team/#rsvp">Join the wedding party</a><a class="st-btn st-line" href="/team/log/">Already a member? Log one</a></div>
     </div>
   </section>
