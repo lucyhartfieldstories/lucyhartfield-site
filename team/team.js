@@ -335,9 +335,9 @@
   var PIN_COLORS = [['yellow', 'Yellow'], ['pink', 'Pink'], ['green', 'Green'], ['blue', 'Blue'], ['peach', 'Peach']];
   function pinField(state) {
     var nm = state.me && state.me.member ? (state.me.member.displayName || state.me.member.firstName) : '';
-    return '<div class="st-field st-pinbox"><label for="lg-board">Pin a note to the kindness board <span class="st-hint">(optional)</span></label>' +
-      '<p class="st-fine" style="margin:0 0 .5rem">A line or two about what you did. It goes up on the <a href="/kindness/#board" target="_blank">kindness board</a> for everyone to see, so leave out names, places, and anything private.</p>' +
-      '<textarea id="lg-board" name="board" maxlength="200" rows="3"></textarea>' +
+    return '<div class="st-field st-pinbox"><label for="lg-board">Pin what you did to the kindness board <span class="st-hint">(optional)</span></label>' +
+      '<p class="st-fine" style="margin:0 0 .5rem">Tell everyone the good thing you just did, in a line or two. It goes up on the <a href="/kindness/#board" target="_blank">kindness board</a> for everyone to see, so leave out names, places, and anything private.</p>' +
+      '<textarea id="lg-board" name="board" maxlength="200" rows="3" placeholder="Example: Paid for the coffee of the person behind me"></textarea>' +
       '<button type="button" class="st-linkbtn" id="lg-board-copy" hidden>Use what I wrote above</button>' +
       '<div class="st-pinopts"><div class="st-swatches" role="radiogroup" aria-label="Note color">' +
       PIN_COLORS.map(function (c, i) { return '<label class="st-swatch st-pn-' + c[0] + '"><input type="radio" name="pincolor" value="' + c[0] + '"' + (i === 0 ? ' checked' : '') + '><span class="st-sr">' + c[1] + '</span></label>'; }).join('') +
