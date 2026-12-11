@@ -70,6 +70,25 @@
     el.setAttribute('role', kind === 'ok' ? 'status' : 'alert');
   }
   function hideMsg(el) { if (el) el.className = 'st-msg'; }
+  /* Sections above (team totals, giving week, dashboard) appear after the page loads and push
+     everything down, so a link like /team/#rsvp would land mid-page. Keep the target in view
+     while the page settles, and stop as soon as the reader scrolls or taps. */
+  (function holdHash() {
+    var id = location.hash.slice(1);
+    if (!id || !/^[\w-]+$/.test(id) || !window.ResizeObserver) return;
+    var stop = false, quit = function () { stop = true; ro.disconnect(); };
+    var snap = function () {
+      var el = document.getElementById(id);
+      if (stop || !el || el.hidden) return;
+      var top = el.getBoundingClientRect().top;
+      if (Math.abs(top) > 2) el.scrollIntoView({ block: 'start' });
+    };
+    var ro = new ResizeObserver(snap);
+    ro.observe(document.body);
+    ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (ev) { window.addEventListener(ev, quit, { once: true, passive: true }); });
+    setTimeout(quit, 4000);
+  })();
+
   function busy(btn, on) { if (btn) { btn.disabled = !!on; btn.setAttribute('aria-busy', on ? 'true' : 'false'); } }
 
   function burst(x, y, n) {
