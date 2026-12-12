@@ -773,7 +773,7 @@
       '<button type="button" class="st-linkbtn" id="st-back" style="padding-left:0;margin-bottom:.6rem">← Back to the to-do list</button>' +
       '<div class="st-sheet-top"><h2>' + esc(t.label) + '</h2><span class="st-pts">' + esc(ptsText(t)) + '</span></div>' +
       (t.help ? '<p class="st-help">' + esc(localizeTimes(t.help)) + '</p>' : '') +
-      (tallyOk && left === 0 ? '<p class="st-tally-note">You\'ve earned all the hearts for this one ' + periodWord(t.period) + '. Log it anyway and it counts toward the team\'s good things tally. No hearts, just good.</p>' : '') +
+      (tallyOk && left === 0 ? '<p class="st-tally-note">You\'ve earned all the hearts for this one ' + periodWord(t.period) + '. Log it anyway and it counts toward the team\'s good things tally and your bingo card. No hearts, just good.</p>' : '') +
       '<form class="st-form" id="st-log-form" novalidate>';
     if (t.unit === 'count') {
       html += '<div class="st-field"><label for="lg-count">' + (t.id === 'volunteer_hours' ? 'How many hours?' : (t.fields && t.fields.countLabel) || 'How many?') + ' <span class="st-hint">(' + esc(capText(t)) + (left != null ? ', ' + left + ' left' : '') + ')</span></label>' +
