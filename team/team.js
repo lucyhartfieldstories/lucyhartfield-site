@@ -1082,10 +1082,12 @@
       : bg.lineEarned ? '✓ Line earned (+' + bg.lineBonus + '). Fill every square for +' + bg.fullBonus + ' more.'
       : bg.toLine + ' ' + (bg.toLine === 1 ? 'square' : 'squares') + ' from your first line (+' + bg.lineBonus + '). Fill the whole card for +' + bg.fullBonus + '.';
     return '<div class="st-panel st-bingo-panel" id="bingo" style="margin-top:1.2rem"><h2>💍 Wedding Bingo &middot; ' + esc(monthName(bg.month)) + '</h2>' +
-      '<p>Squares fill in on their own as your hearts are approved. Same card for everyone, and it resets on the 1st.</p>' +
+      '<p>Squares fill in on their own as your hearts are approved. Tap an empty square to log it. Same card for everyone, and it resets on the 1st.</p>' +
       '<div class="st-bingo" role="list">' + bg.squares.map(function (q) {
-        return '<div role="listitem" class="st-bsq' + (q.free ? ' st-bfree' : q.done ? ' st-bon' : '') + '">' + (q.done && !q.free ? '<i aria-hidden="true">♥</i>' : '') +
-          '<span>' + (q.free ? 'Free' : esc(q.label).replace(/-/g, '\u2011')) + '</span>' + (q.done && !q.free ? '<em class="st-sr"> (done)</em>' : '') + '</div>';
+        var open = !q.free && !q.done && q.task, tag = open ? 'a' : 'div';
+        return '<' + tag + ' role="listitem" class="st-bsq' + (q.free ? ' st-bfree' : q.done ? ' st-bon' : '') + (open ? ' st-bgo' : '') + '"' +
+          (open ? ' href="/team/log/?task=' + encodeURIComponent(q.task) + '" title="Log this"' : '') + '>' + (q.done && !q.free ? '<i aria-hidden="true">♥</i>' : '') +
+          '<span>' + (q.free ? 'Free' : esc(q.label).replace(/-/g, '\u2011')) + '</span>' + (q.done && !q.free ? '<em class="st-sr"> (done)</em>' : open ? '<em class="st-sr"> (log it)</em>' : '') + '</' + tag + '>';
       }).join('') + '</div>' +
       '<p class="st-ms-next" style="margin-top:.8rem"><strong>' + bg.marked + ' of 25 squares</strong> &middot; ' + esc(status) + '</p>' +
       '<div class="st-share"><button type="button" class="st-btn st-small" id="st-bingo-dl">Download my card</button>' +
