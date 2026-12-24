@@ -1501,11 +1501,6 @@
     { id: 'plus-one', name: 'Be my plus-one' },
     { id: 'bridesmaid', name: 'Will you be my bridesmaid?' }
   ];
-  var KIT_CAPTIONS = [
-    'I RSVP\'d to Lucy Hartfield\'s wedding party and I need my bookish people there with me. Link\'s in my story!',
-    'If you love a rom-com with a wedding in it, come sit at my table. Use my link so we both get hearts.',
-    'I joined a street team where we hype a debut rom-com and do kind things for strangers. Yes, both. Come join!'
-  ];
   function initShare() {
     var root = $('#st-share');
     if (!root) return;
@@ -1536,17 +1531,13 @@
           .catch(function () { busy(btn, false); });
       });
     });
-    var caps = $('#st-share-caps');
-    if (caps) {
-      caps.innerHTML = KIT_CAPTIONS.map(function (t, i) { return '<li><p>' + esc(t) + '</p><button type="button" class="st-btn st-small st-line" data-cap="' + i + '">Copy</button></li>'; }).join('');
-      $all('[data-cap]', caps).forEach(function (b) { b.addEventListener('click', function () { copyText(KIT_CAPTIONS[+b.getAttribute('data-cap')], b); }); });
-    }
   }
 
   /* Signed-in members: "Street team" in the main menu goes to My seat, and the RSVP button becomes Log hearts. */
   function memberNav() {
     if (!creds()) return;
-    $all('.topnav a.navlink[href="/team/"]').forEach(function (a) { a.href = '/team/hearts/'; });
+    // Every plain "Street team" link (menu, breadcrumbs, footer) except the landing tab itself.
+    $all('a[href="/team/"]').forEach(function (a) { if (!a.closest('.st-tabs') && !a.classList.contains('btn')) a.href = '/team/hearts/'; });
     $all('.topnav a.btn[href^="/team/#rsvp"]').forEach(function (a) { a.href = '/team/log/'; a.textContent = 'Log hearts'; });
   }
 

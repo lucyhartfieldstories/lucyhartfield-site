@@ -31,6 +31,6 @@
 // Signed-in street team members: "Street team" in the menu goes straight to My seat.
 (function(){
   try { var c=JSON.parse(localStorage.getItem("lh_team")||"null"); if (!c||!c.code) return; } catch(e) { return; }
-  var links=document.querySelectorAll('.topnav a.navlink[href="/team/"]');
-  for (var i=0;i<links.length;i++) links[i].href="/team/hearts/";
+  var links=document.querySelectorAll('a[href="/team/"]');
+  for (var i=0;i<links.length;i++) if (!/\bbtn\b/.test(links[i].className)) links[i].href="/team/hearts/";
 })();
