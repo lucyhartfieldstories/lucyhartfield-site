@@ -780,3 +780,6 @@ a.st-pick { text-decoration: none; color: inherit; }
 .st-own-fonts li { flex-wrap: nowrap; }
 .st-own-fonts li > span:first-child { min-width: 0; flex: none; }
 .st-own-use { font-size: .92rem; color: var(--ink-soft); text-align: right; }
+.st-hist-foot { text-align: center; margin: .9rem 0 0; }
+.st-hist-note { text-align: center; margin: .6rem 0 0; }
+.st-history tr[hidden] { display: none; }

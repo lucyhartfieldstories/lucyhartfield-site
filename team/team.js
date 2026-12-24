@@ -1387,8 +1387,10 @@
 
   function renderDash(me) {
     var p = progressFor(me);
-    var hist = me.logs.length ? me.logs.map(function (l) {
-      var cls = l.status === 'Revoked' || l.status === 'Rejected' ? ' class="st-revoked"' : '';
+    var HIST_FIRST = 10;
+    var hist = me.logs.length ? me.logs.map(function (l, i) {
+      var cls = (l.status === 'Revoked' || l.status === 'Rejected' ? 'st-revoked' : '') + (i >= HIST_FIRST ? ' st-hist-more' : '');
+      cls = cls.trim() ? ' class="' + cls.trim() + '"' + (i >= HIST_FIRST ? ' hidden' : '') : '';
       return '<tr' + cls + '><td>' + esc(fmtDate(l.date)) + '</td><td>' + esc(l.task) + (l.count > 1 ? ' &times;' + l.count : '') +
         (l.status !== 'Approved' ? '<span class="st-status">' + esc(l.status === 'Pending' ? 'checking' : l.status === 'Tally' ? 'for the tally' : l.status.toLowerCase()) + '</span>' : '') +
         '</td><td class="st-h">' + (l.status === 'Tally' ? '\u2665' : '+' + l.hearts) + '</td></tr>';
@@ -1409,7 +1411,9 @@
       '<div class="actions" style="justify-content:center;margin-top:1.3rem"><a class="st-btn" href="/team/log/">Log hearts</a></div></div>' +
       bingoHtml(me) + goodHtml(me) + '<div id="st-mynotes">' + myNotesHtml(me.notes) + '</div>' +
       '<div style="margin-top:1.2rem">' + ladderHtml(me) + '</div>' +
-      '<div class="st-panel" style="margin-top:1.2rem"><h2>Your hearts</h2><table class="st-history"><thead><tr><th>Date</th><th>Task</th><th style="text-align:right">Hearts</th></tr></thead><tbody>' + hist + '</tbody></table></div>' +
+      '<div class="st-panel" style="margin-top:1.2rem"><h2>Your hearts</h2><table class="st-history"><thead><tr><th>Date</th><th>Task</th><th style="text-align:right">Hearts</th></tr></thead><tbody>' + hist + '</tbody></table>' +
+        (me.logs.length > HIST_FIRST ? '<p class="st-hist-foot"><button type="button" class="st-btn st-small st-line" id="st-hist-more">See more (' + (me.logs.length - HIST_FIRST) + ')</button></p>' : '') +
+        (me.logs.length >= 60 ? '<p class="st-fine st-hist-note" hidden>Showing your latest 60. Your total counts everything.</p>' : '') + '</div>' +
       '</div><div class="st-side-stack">' +
       '<div class="st-panel st-give-panel" id="st-give-panel" hidden></div>' +
       monthHtml(me) + bonusHtml(me) + favorHtml(me) +
@@ -1430,6 +1434,14 @@
         '<div class="st-msg" id="st-name-msg"></div></form></div>' +
       '</div></div>';
     $('#st-copyref').addEventListener('click', function (e) { copyText(me.member.refLink, e.currentTarget); });
+    var hm = $('#st-hist-more');
+    if (hm) hm.addEventListener('click', function () {
+      var rest = $all('#st-dash .st-hist-more[hidden]'), show = rest.slice(0, 15);
+      show.forEach(function (r) { r.hidden = false; });
+      var left = rest.length - show.length;
+      if (left > 0) hm.textContent = 'See more (' + left + ')';
+      else { hm.parentNode.remove(); var n = $('#st-dash .st-hist-note'); if (n) n.hidden = false; }
+    });
     var nf = $('#st-name-form');
     if (nf) nf.addEventListener('submit', function (e) {
       e.preventDefault();
