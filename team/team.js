@@ -368,7 +368,7 @@
     $('#st-kboard-count').textContent = notes.length ? plural(notes.length, 'note') + ' and counting' : '';
     if (!notes.length) { wall.innerHTML = '<p class="st-kboard-empty">No notes yet. Log something good and be the first to pin one!</p>'; more.hidden = true; return; }
     var batch = function () {
-      var next = notes.slice(shown, shown + 60);
+      var next = notes.slice(shown, shown + (window.innerWidth <= 600 ? 12 : 24));
       wall.insertAdjacentHTML('beforeend', next.map(function (n) {
         return '<li class="st-pnote st-pn-' + esc(n.color) + '" style="--tilt:' + noteTilt(n.id) + 'deg"><p>' + esc(n.text) + '</p>' +
           '<span class="st-pnote-by">' + (n.name ? esc(n.name) : 'A wedding party member') + (n.date ? ' \u00b7 ' + esc(n.date) : '') + '</span></li>';
@@ -1417,7 +1417,7 @@
       '<div class="st-panel"><h2>Bring a plus-one</h2><p>Share your link. You earn hearts when a friend RSVPs and logs their first task. Each person can only be brought once.</p>' +
       '<div class="st-copy"><input readonly value="' + esc(me.member.refLink) + '" aria-label="Your plus-one link"><button type="button" class="st-btn st-small" id="st-copyref">Copy</button></div>' +
       '<div class="st-share">' + (navigator.share ? '<button type="button" class="st-btn st-small st-line" id="st-shareref">Share</button>' : '') +
-      '<a class="st-btn st-small st-line" href="sms:?&body=' + encodeURIComponent(shareText + ' ' + me.member.refLink) + '">Text a friend</a></div>' +
+      '<a class="st-btn st-small st-line" href="sms:?&body=' + encodeURIComponent(shareText + ' ' + me.member.refLink) + '">Text a friend</a><a class="st-btn st-small st-line" href="/team/share/">Share a story</a></div>' +
       milestoneHtml(me.referrals) +
       raceHtml(me.race) +
       (me.referrals.waiting ? '<p style="margin-top:.8rem">' + plural(me.referrals.waiting, 'friend') + ' joined with your link and ' + (me.referrals.waiting === 1 ? 'hasn\'t' : 'haven\'t') + ' logged a task yet. Give them a nudge!</p>' : '') +
@@ -1495,13 +1495,70 @@
     target.innerHTML = html;
   }
 
+  /* ================= SHARE (creator kit) ================= */
+  var KIT = [
+    { id: 'save-the-date', name: 'Save the date' },
+    { id: 'plus-one', name: 'Be my plus-one' },
+    { id: 'bridesmaid', name: 'Will you be my bridesmaid?' }
+  ];
+  var KIT_CAPTIONS = [
+    'I RSVP\'d to Lucy Hartfield\'s wedding party and I need my bookish people there with me. Link\'s in my story!',
+    'If you love a rom-com with a wedding in it, come sit at my table. Use my link so we both get hearts.',
+    'I joined a street team where we hype a debut rom-com and do kind things for strangers. Yes, both. Come join!'
+  ];
+  function initShare() {
+    var root = $('#st-share');
+    if (!root) return;
+    var c = creds(), me = c ? cachedMe(c) : null, link = me && me.member ? me.member.refLink : '';
+    if (link) $('#st-share-link').innerHTML = 'Your plus-one link gets copied when you tap share: <strong>' + esc(link) + '</strong>';
+    var blobs = {};
+    function src(k, fmt) { return '/images/kit/' + k.id + '-' + fmt + '.png'; }
+    // Fetch the full images ahead of time so the share sheet opens right away when tapped.
+    KIT.forEach(function (k) { ['story', 'post'].forEach(function (fmt) {
+      fetch(src(k, fmt)).then(function (r) { return r.ok ? r.blob() : null; }).then(function (b) { if (b) blobs[k.id + fmt] = b; }).catch(function () {});
+    }); });
+    root.innerHTML = KIT.map(function (k) {
+      return '<figure class="st-kit"><div class="st-kit-prev"><img src="/images/kit/' + k.id + '-story-thumb.jpg" alt="' + esc(k.name) + ' story graphic" loading="lazy" width="360" height="640" data-prev="' + k.id + '"></div>' +
+        '<figcaption><strong>' + esc(k.name) + '</strong><span class="st-kit-btns">' +
+        '<button type="button" class="st-btn st-small" data-kit="' + k.id + '" data-fmt="story">Story</button>' +
+        '<button type="button" class="st-btn st-small st-line" data-kit="' + k.id + '" data-fmt="post">Post</button></span></figcaption></figure>';
+    }).join('');
+    $all('[data-kit]', root).forEach(function (btn) {
+      var id = btn.getAttribute('data-kit'), fmt = btn.getAttribute('data-fmt');
+      btn.addEventListener('mouseenter', function () { $('[data-prev="' + id + '"]').src = '/images/kit/' + id + '-' + fmt + '-thumb.jpg'; });
+      btn.addEventListener('click', function () {
+        if (link) copyText(link);
+        var name = 'lucy-' + id + '-' + fmt + '.png', b = blobs[id + fmt];
+        if (b) { shareFile(b, name, 'Lucy Hartfield\'s wedding party'); return; }
+        busy(btn, true);
+        fetch('/images/kit/' + id + '-' + fmt + '.png').then(function (r) { return r.blob(); })
+          .then(function (bl) { busy(btn, false); shareFile(bl, name, 'Lucy Hartfield\'s wedding party'); })
+          .catch(function () { busy(btn, false); });
+      });
+    });
+    var caps = $('#st-share-caps');
+    if (caps) {
+      caps.innerHTML = KIT_CAPTIONS.map(function (t, i) { return '<li><p>' + esc(t) + '</p><button type="button" class="st-btn st-small st-line" data-cap="' + i + '">Copy</button></li>'; }).join('');
+      $all('[data-cap]', caps).forEach(function (b) { b.addEventListener('click', function () { copyText(KIT_CAPTIONS[+b.getAttribute('data-cap')], b); }); });
+    }
+  }
+
+  /* Signed-in members: "Street team" in the main menu goes to My seat, and the RSVP button becomes Log hearts. */
+  function memberNav() {
+    if (!creds()) return;
+    $all('.topnav a.navlink[href="/team/"]').forEach(function (a) { a.href = '/team/hearts/'; });
+    $all('.topnav a.btn[href^="/team/#rsvp"]').forEach(function (a) { a.href = '/team/log/'; a.textContent = 'Log hearts'; });
+  }
+
   /* ---------- boot ---------- */
   document.addEventListener('DOMContentLoaded', function () {
     $all('[data-team-handle]').forEach(function (el) { el.textContent = '@' + TEAM_HANDLE; if (el.tagName === 'A') el.href = 'https://www.instagram.com/' + TEAM_HANDLE; });
+    memberNav();
     var page = document.body.getAttribute('data-st');
     if (page === 'landing') initLanding();
     if (page === 'log') initLog();
     if (page === 'hearts') initHearts();
     if (page === 'kindness') initKindness();
+    if (page === 'share') initShare();
   });
 })();
