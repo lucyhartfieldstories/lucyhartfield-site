@@ -744,7 +744,7 @@
     }
     if (soonOrder.length) {
       html += '<div class="st-soon"><div class="st-soon-head"><span class="st-badge st-soft">Coming soon</span><h2>Unlocks closer to launch</h2>' +
-        '<p>These open as early copies, preorders and launch day arrive. Watch the team account for the heads-up.</p></div>';
+        '<p>These open as early copies, preorders, and launch day arrive. Watch the team account for the heads-up.</p></div>';
       soonOrder.forEach(function (sec) {
         html += '<div class="st-pick-group"><h3><span aria-hidden="true">' + (SECTION_EMOJI[sec] || '♥') + '</span> ' + esc(sec) + '</h3><div class="st-pick-grid">' + soon[sec].map(card).join('') + '</div></div>';
       });
@@ -1016,7 +1016,7 @@
     steps.push({ cls: stepState(pcHold), name: 'Planning Committee', perks: 'Top ' + th.planningCommitteeSize + ': a gift box, and your name in the book at Save the Date',
       status: pcHold ? 'Holding seat #' + r : (r <= th.planningCommitteeSize ? 'Top ' + th.planningCommitteeSize + ' now, ' + hearts(wp - h) + ' to qualify' : 'About ' + hearts(gap(th.planningCommitteeCut, th.planningCommitteeSize)) + (r > th.planningCommitteeSize ? ' (' + plural(r - th.planningCommitteeSize, 'spot') + ') away' : ' away')) });
     var htHold = inWP && r <= th.headTableSize;
-    steps.push({ cls: stepState(htHold), name: 'Head Table', perks: 'Top ' + th.headTableSize + ': the big box, a giveaway on your account and prize picks, plus your own page in the book',
+    steps.push({ cls: stepState(htHold), name: 'Head Table', perks: 'Top ' + th.headTableSize + ': the big box, a giveaway on your account, and prize picks, plus your own page in the book',
       status: htHold ? 'Holding seat #' + r : (r <= th.headTableSize ? 'Top ' + th.headTableSize + ' now, ' + hearts(wp - h) + ' to qualify' : 'About ' + hearts(gap(th.headTableCut, th.headTableSize)) + (r > th.headTableSize ? ' (' + plural(r - th.headTableSize, 'spot') + ') away' : ' away')) });
     // mark the first locked step as "next"
     for (var i = 0; i < steps.length; i++) { if (steps[i].cls === 'st-lock') { steps[i].cls = 'st-next'; break; } }
