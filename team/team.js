@@ -1604,6 +1604,11 @@
     $all('[data-team-handle]').forEach(function (el) { el.textContent = '@' + TEAM_HANDLE; if (el.tagName === 'A') el.href = 'https://www.instagram.com/' + TEAM_HANDLE; });
     memberNav();
     var page = document.body.getAttribute('data-st');
+    // "New" tag on the Share graphics tab until this browser has opened the Share page once
+    try {
+      if (page === 'share') localStorage.setItem('st_seen_share', '1');
+      else if (!localStorage.getItem('st_seen_share')) $all('.st-tabs .st-new').forEach(function (n) { n.hidden = false; });
+    } catch (e) {}
     if (page === 'landing') initLanding();
     if (page === 'log') initLog();
     if (page === 'hearts') initHearts();

@@ -783,3 +783,5 @@ a.st-pick { text-decoration: none; color: inherit; }
 .st-hist-foot { text-align: center; margin: .9rem 0 0; }
 .st-hist-note { text-align: center; margin: .6rem 0 0; }
 .st-history tr[hidden] { display: none; }
+.st-tabs .st-new { display: inline-block; margin-left: .4rem; padding: .1rem .45rem; border-radius: 999px; background: var(--berry); color: var(--paper); font-size: .68rem; letter-spacing: .06em; text-transform: uppercase; vertical-align: .12em; }
+.st-tabs .st-new[hidden] { display: none; }
