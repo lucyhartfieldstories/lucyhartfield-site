@@ -1419,6 +1419,7 @@
       '<div class="st-share">' + (navigator.share ? '<button type="button" class="st-btn st-small st-line" id="st-shareref">Share</button>' : '') +
       '<a class="st-btn st-small st-line" href="sms:?&body=' + encodeURIComponent(shareText + ' ' + me.member.refLink) + '">Text a friend</a></div>' +
       milestoneHtml(me.referrals) +
+      raceHtml(me.race) +
       (me.referrals.waiting ? '<p style="margin-top:.8rem">' + plural(me.referrals.waiting, 'friend') + ' joined with your link and ' + (me.referrals.waiting === 1 ? 'hasn\'t' : 'haven\'t') + ' logged a task yet. Give them a nudge!</p>' : '') +
       '</div>' +
       '<div class="st-panel"><h2>The heart board</h2><p>Top guests who chose to be listed.</p><div id="st-board-mine"></div></div>' +
@@ -1469,6 +1470,15 @@
     return ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][Number(m[2]) - 1] + ' ' + Number(m[3]);
   }
 
+  // January-style recruiter race: only sent by the server once it has started and has a prize.
+  function raceHtml(r) {
+    if (!r || !r.prize) return '';
+    var top = (r.top || []).map(function (x, i) { return '<li><span class="st-rk">' + (i + 1) + '</span><span class="st-bn">' + esc(x.name) + '</span><span class="st-bh">' + plural(x.plusOnes, 'plus-one') + '</span></li>'; }).join('');
+    return '<div class="st-race"><p class="st-race-h">💐 Bring your bridesmaids</p><p>' + esc(r.prize) + '</p>' +
+      '<p><strong>You: ' + plural(r.plusOnes, 'plus-one') + ' this month.</strong> They count once your friend logs their first task.</p>' +
+      (top ? '<ol class="st-board">' + top + '</ol>' : '') + '</div>';
+  }
+
   function renderBoard(b, me) {
     var target = $('#st-board-mine') || $('#st-board-public');
     if (!target) return;
@@ -1482,11 +1492,6 @@
       html += '<li class="' + (row.rank <= 5 ? 'st-top' : '') + (mine ? ' st-me' : '') + '"><span class="st-rk">' + row.rank + '</span><span class="st-bn">' + esc(row.name) + (mine ? ' (you)' : '') + '</span><span class="st-bh">♥ ' + row.hearts + '</span></li>';
     });
     html += '</ol><p class="st-fine" style="margin-top:.7rem">' + plural(b.members, 'guest') + ' on the team. Ties go to whoever joined first.</p>';
-    if (b.recruiters && b.recruiters.length) {
-      html += '<h3 class="st-race-h">💐 Bring your bridesmaids: top recruiters this month</h3><ol class="st-board st-race">' + b.recruiters.map(function (r, i) {
-        return '<li' + (i < 3 ? ' class="st-top"' : '') + '><span class="st-rk">' + (i + 1) + '</span><span class="st-bn">' + esc(r.name) + '</span><span class="st-bh">' + plural(r.plusOnes, 'plus-one') + '</span></li>';
-      }).join('') + '</ol><p class="st-fine" style="margin-top:.7rem">Plus-ones count once your friend logs their first task.</p>';
-    }
     target.innerHTML = html;
   }
 
