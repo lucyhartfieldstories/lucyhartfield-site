@@ -1516,6 +1516,7 @@
     { id: 'team-trish', name: 'Team Trish', group: 'Pick your team' }
   ];
   function initShare() {
+    $all('[data-copy]').forEach(function (b) { b.addEventListener('click', function () { copyText(b.getAttribute('data-copy'), b); }); });
     var root = $('#st-share');
     if (!root) return;
     var c = creds(), me = c ? cachedMe(c) : null, link = me && me.member ? me.member.refLink : '';
