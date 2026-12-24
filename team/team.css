@@ -756,3 +756,7 @@ a.st-pick { text-decoration: none; color: inherit; }
 .st-share-caps li { display: flex; gap: .8rem; align-items: center; justify-content: space-between; border-bottom: 1px solid #F5E4E8; padding-bottom: .7rem; }
 .st-share-caps li p { margin: 0; }
 @media (max-width: 520px) { .st-share-grid { gap: .7rem; grid-template-columns: repeat(2, minmax(0, 1fr)); } .st-kit { padding: .5rem; } .st-kit-btns { flex-direction: column; } .st-share-caps li { flex-direction: column; align-items: flex-start; } }
+.st-share-kind { max-width: 980px; margin: 2.6rem auto 0; text-align: center; }
+.st-share-kind[hidden], .st-kit[hidden] { display: none; }
+.st-share-kind > p { margin: .3rem auto 1.2rem; max-width: 560px; }
+.st-share-kind .st-kit { text-align: left; }

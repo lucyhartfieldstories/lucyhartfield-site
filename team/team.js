@@ -1506,6 +1506,7 @@
     if (!root) return;
     var c = creds(), me = c ? cachedMe(c) : null, link = me && me.member ? me.member.refLink : '';
     if (link) $('#st-share-link').innerHTML = 'Your plus-one link gets copied when you tap share: <strong>' + esc(link) + '</strong>';
+    initShareKindness(link);
     var blobs = {};
     function src(k, fmt) { return '/images/kit/' + k.id + '-' + fmt + '.png'; }
     // Fetch the full images ahead of time so the share sheet opens right away when tapped.
@@ -1530,6 +1531,33 @@
           .then(function (bl) { busy(btn, false); shareFile(bl, name, 'Lucy Hartfield\'s wedding party'); })
           .catch(function () { busy(btn, false); });
       });
+    });
+  }
+
+  // Kindness cards on the Share page: drawn live from the team's numbers and the newest board notes.
+  function initShareKindness(link) {
+    var sec = $('#st-share-kind');
+    if (!sec) return;
+    var fonts = document.fonts && document.fonts.load ? Promise.all(['128px Parisienne', '72px Gloock', '700 32px Karla', '38px Karla', '600 34px Caveat'].map(function (f) { return document.fonts.load(f); })).catch(function () {}) : Promise.resolve();
+    function preview(kind, draw) {
+      fonts.then(function () { var img = $('[data-kprev="' + kind + '"]'); if (img) img.src = draw(true).toDataURL('image/jpeg', 0.7); });
+    }
+    function wire(kind, fn) {
+      $all('[data-kshare="' + kind + '"]').forEach(function (btn) {
+        btn.addEventListener('click', function () { if (link) copyText(link); fn(btn.getAttribute('data-fmt') === 'story', btn); });
+      });
+    }
+    apiGet('tasks').then(function (t) {
+      if (!t || !t.ok || !t.good || !t.good.acts) return;
+      lastGood = t.good; sec.hidden = false; $('#st-kit-good').hidden = false;
+      preview('good', function (story) { return drawTeamGood(lastGood, story); });
+      wire('good', shareTeamGood);
+    });
+    apiGet('notes').then(function (n) {
+      if (!n || !n.ok || !n.count) return;
+      lastNotes = n; sec.hidden = false; $('#st-kit-board').hidden = false;
+      preview('board', function (story) { return drawBoard(lastNotes, story); });
+      wire('board', shareBoard);
     });
   }
 

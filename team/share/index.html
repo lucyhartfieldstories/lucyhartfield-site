@@ -28,8 +28,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gloock&family=Karla:ital,wght@0,400;0,500;0,700;1,400&family=Parisienne&family=Caveat:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css?v=19">
-<link rel="stylesheet" href="/team/team.css?v=51">
-<script src="/team/team.js?v=58" defer></script>
+<link rel="stylesheet" href="/team/team.css?v=52">
+<script src="/team/team.js?v=59" defer></script>
 </head>
 <body class="st-page" data-st="share">
 <nav class="topnav" aria-label="Main">
@@ -71,6 +71,14 @@
       <p class="st-fine" id="st-share-link">Sign in on <a href="/team/hearts/">My seat</a> so your plus-one link copies each time you share.</p>
     </div>
     <div id="st-share" class="st-share-grid"><div class="st-skel" style="height:20rem"></div></div>
+    <section class="st-share-kind" id="st-share-kind" hidden>
+      <h2>Share the kindness</h2>
+      <p>The team's good things so far, and the latest notes from the kindness board. These update on their own.</p>
+      <div class="st-share-grid">
+        <figure class="st-kit" id="st-kit-good" hidden><div class="st-kit-prev"><img alt="The team's good things so far" data-kprev="good"></div><figcaption><strong>Good things so far</strong><span class="st-kit-btns"><button type="button" class="st-btn st-small" data-kshare="good" data-fmt="story">Story</button><button type="button" class="st-btn st-small st-line" data-kshare="good" data-fmt="post">Post</button></span></figcaption></figure>
+        <figure class="st-kit" id="st-kit-board" hidden><div class="st-kit-prev"><img alt="Notes from the kindness board" data-kprev="board"></div><figcaption><strong>The kindness board</strong><span class="st-kit-btns"><button type="button" class="st-btn st-small" data-kshare="board" data-fmt="story">Story</button><button type="button" class="st-btn st-small st-line" data-kshare="board" data-fmt="post">Post</button></span></figcaption></figure>
+      </div>
+    </section>
   </div>
 </main>
 
