@@ -1499,7 +1499,10 @@
   var KIT = [
     { id: 'save-the-date', name: 'Save the date' },
     { id: 'plus-one', name: 'Be my plus-one' },
-    { id: 'bridesmaid', name: 'Will you be my bridesmaid?' }
+    { id: 'bridesmaid', name: 'Will you be my bridesmaid?' },
+    { id: 'why-i-joined', name: 'Why I joined' },
+    { id: 'admit-one', name: 'Admit one' },
+    { id: 'shelf', name: 'A spot on my shelf' }
   ];
   function initShare() {
     var root = $('#st-share');
