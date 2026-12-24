@@ -736,3 +736,4 @@ a.st-pick { text-decoration: none; color: inherit; }
   .st-why-photos { position: static; padding: .5rem .3rem 0; gap: 1rem .8rem; }
   .st-polaroid figcaption { font-size: 1.05rem; min-height: 2.8rem; }
 }
+.st-race-h { margin: 1.6rem 0 .4rem; font-size: 1.05rem; color: var(--berry-deep); }

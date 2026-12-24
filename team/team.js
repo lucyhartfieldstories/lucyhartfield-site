@@ -478,7 +478,9 @@
       fillCountdowns(t.deadlines);
       renderGiving(t.giving);
       renderGood(t.good);
-      t.tasks.forEach(function (x) { if (x.kind) $all('[data-challenge="' + x.kind + '"]').forEach(function (el) { el.textContent = 'Right now: ' + x.label; }); });
+      var live = {};
+      t.tasks.forEach(function (x) { if (x.kind) (live[x.kind] = live[x.kind] || []).push(x.label); });
+      Object.keys(live).forEach(function (k) { $all('[data-challenge="' + k + '"]').forEach(function (el) { el.textContent = 'Right now: ' + live[k].join(' · '); }); });
     });
     var msg = $('#st-rsvp-msg');
     var saved = creds();
@@ -1480,6 +1482,11 @@
       html += '<li class="' + (row.rank <= 5 ? 'st-top' : '') + (mine ? ' st-me' : '') + '"><span class="st-rk">' + row.rank + '</span><span class="st-bn">' + esc(row.name) + (mine ? ' (you)' : '') + '</span><span class="st-bh">♥ ' + row.hearts + '</span></li>';
     });
     html += '</ol><p class="st-fine" style="margin-top:.7rem">' + plural(b.members, 'guest') + ' on the team. Ties go to whoever joined first.</p>';
+    if (b.recruiters && b.recruiters.length) {
+      html += '<h3 class="st-race-h">💐 Bring your bridesmaids: top recruiters this month</h3><ol class="st-board st-race">' + b.recruiters.map(function (r, i) {
+        return '<li' + (i < 3 ? ' class="st-top"' : '') + '><span class="st-rk">' + (i + 1) + '</span><span class="st-bn">' + esc(r.name) + '</span><span class="st-bh">' + plural(r.plusOnes, 'plus-one') + '</span></li>';
+      }).join('') + '</ol><p class="st-fine" style="margin-top:.7rem">Plus-ones count once your friend logs their first task.</p>';
+    }
     target.innerHTML = html;
   }
 
