@@ -760,3 +760,5 @@ a.st-pick { text-decoration: none; color: inherit; }
 .st-share-kind[hidden], .st-kit[hidden] { display: none; }
 .st-share-kind > p { margin: .3rem auto 1.2rem; max-width: 560px; }
 .st-share-kind .st-kit { text-align: left; }
+.st-kit-group { grid-column: 1 / -1; margin: 1.4rem 0 0; text-align: center; font-size: 1.6rem; }
+.st-kit-group:first-child { margin-top: 0; }

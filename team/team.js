@@ -1497,12 +1497,23 @@
 
   /* ================= SHARE (creator kit) ================= */
   var KIT = [
-    { id: 'save-the-date', name: 'Save the date' },
-    { id: 'plus-one', name: 'Be my plus-one' },
-    { id: 'bridesmaid', name: 'Will you be my bridesmaid?' },
-    { id: 'why-i-joined', name: 'Why I joined' },
-    { id: 'admit-one', name: 'Admit one' },
-    { id: 'shelf', name: 'A spot on my shelf' }
+    { id: 'save-the-date', name: 'Save the date', group: 'Invite your people' },
+    { id: 'plus-one', name: 'Be my plus-one', group: 'Invite your people' },
+    { id: 'bridesmaid', name: 'Will you be my bridesmaid?', group: 'Invite your people' },
+    { id: 'admit-one', name: 'Admit one', group: 'Invite your people' },
+    { id: 'why-i-joined', name: 'Why I joined', group: 'Invite your people' },
+    { id: 'to-do-list', name: 'My to-do list', group: 'Invite your people' },
+    { id: 'book-update', name: 'Book update', group: 'Hype the book' },
+    { id: 'rom-com-ahead', name: 'Rom-com ahead', group: 'Hype the book' },
+    { id: 'counting-down', name: 'Counting down', group: 'Hype the book' },
+    { id: 'shelf', name: 'A spot on my shelf', group: 'Hype the book' },
+    { id: 'sign-spotted', name: 'Sign spotted', group: 'Hype the book' },
+    { id: 'my-order', name: 'My order at Holloway Hearth', group: 'Hype the book' },
+    { id: 'team-lila', name: 'Team Lila', group: 'Pick your team' },
+    { id: 'team-nate', name: 'Team Nate', group: 'Pick your team' },
+    { id: 'team-henry', name: 'Team Henry', group: 'Pick your team' },
+    { id: 'team-juliette', name: 'Team Juliette', group: 'Pick your team' },
+    { id: 'team-trish', name: 'Team Trish', group: 'Pick your team' }
   ];
   function initShare() {
     var root = $('#st-share');
@@ -1516,8 +1527,11 @@
     KIT.forEach(function (k) { ['story', 'post'].forEach(function (fmt) {
       fetch(src(k, fmt)).then(function (r) { return r.ok ? r.blob() : null; }).then(function (b) { if (b) blobs[k.id + fmt] = b; }).catch(function () {});
     }); });
+    var lastGroup = '';
     root.innerHTML = KIT.map(function (k) {
-      return '<figure class="st-kit"><div class="st-kit-prev"><img src="/images/kit/' + k.id + '-story-thumb.jpg" alt="' + esc(k.name) + ' story graphic" loading="lazy" width="360" height="640" data-prev="' + k.id + '"></div>' +
+      var head = k.group !== lastGroup ? '<h2 class="st-kit-group">' + esc(k.group) + '</h2>' : '';
+      lastGroup = k.group;
+      return head + '<figure class="st-kit"><div class="st-kit-prev"><img src="/images/kit/' + k.id + '-story-thumb.jpg" alt="' + esc(k.name) + ' story graphic" loading="lazy" width="360" height="640" data-prev="' + k.id + '"></div>' +
         '<figcaption><strong>' + esc(k.name) + '</strong><span class="st-kit-btns">' +
         '<button type="button" class="st-btn st-small" data-kit="' + k.id + '" data-fmt="story">Story</button>' +
         '<button type="button" class="st-btn st-small st-line" data-kit="' + k.id + '" data-fmt="post">Post</button></span></figcaption></figure>';
