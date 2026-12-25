@@ -1554,7 +1554,7 @@
       btn.addEventListener('mouseenter', function () { $('[data-prev="' + id + '"]').src = '/images/kit/' + id + '-' + fmt + '-thumb.jpg?v=4'; });
       btn.addEventListener('click', function () {
         if (link) copyText(link);
-        var name = 'lucy-' + id + '-' + fmt + '.png?v=4', b = blobs[id + fmt];
+        var name = 'lucy-' + id + '-' + fmt + '.png', b = blobs[id + fmt];
         if (b) { shareFile(b, name, 'Lucy Hartfield\'s wedding party'); return; }
         busy(btn, true);
         fetch('/images/kit/' + id + '-' + fmt + '.png?v=4').then(function (r) { return r.blob(); })
