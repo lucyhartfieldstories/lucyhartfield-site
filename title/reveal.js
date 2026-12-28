@@ -42,6 +42,14 @@
   function locked(r) {
     var member = !!r.member, signedIn = !!creds();
     var h = '<div class="rv-wait"><div class="rv-lock" aria-hidden="true"><span></span></div>';
+    if (!r.teamAt && r.announceAt) {
+      var day = when(r.announceAt).split(' at ')[0];
+      host.innerHTML = h + '<h2>The binder is still closed</h2><p>My book has a title, and it\u2019s tucked in here for now.</p><p>Stay tuned for <strong>' + esc(day) + '</strong>, when I\u2019ll share the date of the reveal.</p>'
+        + '<p class="rv-actions"><a class="btn btn-solid" href="/team/#rsvp">RSVP to the team</a> <a class="btn" href="/letters/">Get my letters</a></p></div>';
+      clearInterval(tick); var a = new Date(r.announceAt).getTime();
+      tick = setInterval(function () { if (Date.now() >= a) { clearInterval(tick); start(); } }, 30000);
+      return;
+    }
     if (member) {
       h += '<h2>You\u2019re on the list</h2><p>Lila\u2019s binder opens for the wedding party on <strong>' + esc(when(r.teamAt)) + '</strong>, a full day before everyone else.</p>'
         + '<p class="rv-count" id="rv-count" aria-live="off"></p><p class="rv-fine">Come back to this page then. It opens on its own.</p>';
