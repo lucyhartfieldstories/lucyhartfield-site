@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Title Reveal | Lucy Hartfield</title>
+<meta name="description" content="Page through Lila's binder to find the title of Lucy Hartfield's debut rom-com.">
+<meta name="author" content="Lucy Hartfield">
+<link rel="canonical" href="https://lucyhartfield.com/title/">
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Title Reveal | Lucy Hartfield">
+<meta property="og:description" content="Page through Lila's binder to find the title of Lucy Hartfield's debut rom-com.">
+<meta property="og:url" content="https://lucyhartfield.com/title/">
+<meta property="og:image" content="https://lucyhartfield.com/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:site_name" content="Lucy Hartfield">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Title Reveal | Lucy Hartfield">
+<meta name="twitter:description" content="Page through Lila's binder to find the title of Lucy Hartfield's debut rom-com.">
+<meta name="twitter:image" content="https://lucyhartfield.com/share.jpg">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=Karla:ital,wght@0,400;0,500;0,700;1,400&family=Parisienne&family=Caveat:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css?v=19">
+<script src="/title/reveal.js?v=1" defer></script>
+<style>
+.rv-wrap{max-width:34rem;margin:0 auto;padding:1.5rem 1.25rem 4rem;text-align:center}
+.rv-wrap h1{font-family:Gloock,serif;font-weight:400;color:#8C2F4B;font-size:clamp(2rem,6vw,2.75rem);margin:.5rem 0 .25rem}
+.rv-wrap .rv-sub{color:#564E6B;margin:0 0 1.5rem}
+.rv-stage{position:relative;perspective:1800px}
+.rv-book{position:relative;width:100%;aspect-ratio:4/5;cursor:pointer;border-radius:14px;box-shadow:0 18px 40px rgba(42,36,64,.18);background:#F6D6DC;-webkit-tap-highlight-color:transparent;transform-style:preserve-3d}
+.rv-page{position:absolute;inset:0;border-radius:14px;overflow:hidden;transform-origin:6% 50%;transition:transform .8s cubic-bezier(.45,.05,.3,1),opacity .25s linear .55s;backface-visibility:hidden;-webkit-backface-visibility:hidden;will-change:transform}
+.rv-page img{display:block;width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none}
+.rv-page.slow{transition:transform 1.25s cubic-bezier(.5,0,.2,1),opacity .3s linear .95s}
+.rv-page.turned{transform:rotateY(-178deg);opacity:0;pointer-events:none}
+.rv-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(42,36,64,.28),rgba(42,36,64,0) 55%);opacity:0;transition:opacity .8s}
+.rv-page.turned .rv-shade{opacity:1}
+.rv-hint{margin:.9rem 0 0;color:#8C2F4B;font-weight:700;animation:rv-bob 1.6s ease-in-out infinite}
+.rv-nav{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-top:1rem}
+.rv-nav .btn{min-height:44px}
+.rv-nav .btn[disabled]{opacity:.4;cursor:default}
+.rv-dots{display:flex;gap:.4rem}
+.rv-dots i{width:.55rem;height:.55rem;border-radius:50%;background:#E8A9B8;display:block}
+.rv-dots i.on{background:#8C2F4B}
+.rv-done{margin-top:1.75rem;animation:rv-in .6s ease both}
+.rv-done h2{font-family:Gloock,serif;font-weight:400;color:#8C2F4B;font-size:clamp(1.6rem,5vw,2.2rem);margin:0 0 .35rem}
+.rv-secret{background:#FFFBF5;border:1px solid #E8A9B8;border-radius:12px;padding:.9rem 1rem;margin-top:1rem}
+.rv-actions{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center;margin-top:1.1rem}
+.rv-live{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.rv-wait{background:#FFFBF5;border:1px solid #F6D6DC;border-radius:16px;padding:2rem 1.25rem}
+.rv-wait h2{font-family:Gloock,serif;font-weight:400;color:#8C2F4B;margin:.25rem 0 .5rem}
+.rv-count{font-family:Gloock,serif;font-size:1.6rem;color:#2A2440;margin:1rem 0 .25rem;font-variant-numeric:tabular-nums}
+.rv-fine{color:#564E6B;font-size:.95rem}
+.rv-lock{width:3.2rem;height:3.6rem;margin:0 auto .5rem;position:relative}
+.rv-lock:before{content:"";position:absolute;left:.7rem;right:.7rem;top:0;height:1.9rem;border:.32rem solid #C9A46A;border-bottom:0;border-radius:1rem 1rem 0 0}
+.rv-lock span{position:absolute;left:0;right:0;bottom:0;height:2.1rem;background:#8C2F4B;border-radius:.5rem}
+.rv-heart{position:fixed;left:50%;top:55%;pointer-events:none;z-index:50;animation:rv-pop 3s cubic-bezier(.15,.7,.3,1) both}
+@keyframes rv-pop{0%{transform:translate(-50%,-50%) scale(.2);opacity:0}12%{opacity:1}100%{transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) rotate(var(--r)) scale(1.1);opacity:0}}
+@keyframes rv-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes rv-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){.rv-page,.rv-page.slow{transition:opacity .2s linear}.rv-page.turned{transform:none}.rv-hint,.rv-done{animation:none}}
+</style>
+</head>
+<body>
+<nav class="topnav" aria-label="Main">
+  <div class="wrap">
+    <a class="brand" href="/">Lucy Hartfield</a>
+    <ul>
+        <li><a class="navlink" href="/books/">Books</a></li>
+        <li><a class="navlink" href="/ocd-representation/">OCD Rep</a></li>
+        <li><a class="navlink" href="/reading-room/">Reading Room</a></li>
+        <li><a class="navlink" href="/letters/">Letters</a></li>
+        <li><a class="navlink" href="/about/">About</a></li>
+        <li class="nav-sep" aria-hidden="true"></li>
+        <li><a class="navlink" href="/kindness/">Kindness</a></li>
+        <li><a class="navlink" href="/team/">Street team</a></li>
+        <li><a class="btn btn-solid" href="/team/#rsvp">RSVP to the team</a></li>
+    </ul>
+  </div>
+</nav>
+<main>
+  <div class="rv-wrap">
+    <div class="crumbs"><a href="/">Home</a> / Title reveal</div>
+    <h1>The title reveal</h1>
+    <p class="rv-sub">Lila keeps everything important in her binder. The title of my debut rom-com is in there too.</p>
+    <div id="lh-reveal"><div class="rv-wait"><p>Opening the binder…</p></div></div>
+    <noscript><p>This page needs JavaScript to open the binder.</p></noscript>
+  </div>
+</main>
+
+</body>
+</html>
