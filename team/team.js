@@ -1516,6 +1516,7 @@
     { id: 'why-i-joined', name: 'Why I joined', group: 'Invite your people' },
     { id: 'to-do-list', name: 'My to-do list', group: 'Invite your people' },
     { id: 'debut-author', name: "I'm backing a debut author", group: 'Invite your people' },
+    { id: 'table-for-two', name: 'Table for two', group: 'Invite your people' },
     { id: 'mark-calendar', name: "Mark your calendar", group: 'Hype the book' },
     { id: 'whats-inside', name: "What's inside", group: 'Hype the book' },
     { id: 'meet-cute', name: "The messy meet-cute", group: 'Hype the book' },
