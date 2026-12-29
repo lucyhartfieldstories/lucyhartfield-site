@@ -1528,6 +1528,8 @@
     { id: 'two-sides', name: "Two sides to every love story", group: 'Hype the book' },
     { id: 'ocd-rep', name: "A heroine with OCD", group: 'Hype the book' },
     { id: 'summer-read', name: "My summer read", group: 'Hype the book' },
+    { id: 'checklist', name: "I'm reading it for", group: 'Hype the book' },
+    { id: 'closed-door', name: 'Closed door, open hearts', group: 'Hype the book' },
     { id: 'book-update', name: 'Book update', group: 'Hype the book' },
     { id: 'rom-com-ahead', name: 'Rom-com ahead', group: 'Hype the book' },
     { id: 'counting-down', name: 'Counting down', group: 'Hype the book' },
@@ -1548,7 +1550,7 @@
     if (link) $('#st-share-link').innerHTML = 'Your plus-one link gets copied when you tap share: <strong>' + esc(link) + '</strong>';
     initShareKindness(link);
     var blobs = {};
-    function src(k, fmt) { return '/images/kit/' + k.id + '-' + fmt + '.png?v=6'; }
+    function src(k, fmt) { return '/images/kit/' + k.id + '-' + fmt + '.png?v=7'; }
     // Fetch the full images ahead of time so the share sheet opens right away when tapped.
     KIT.forEach(function (k) { ['story', 'post'].forEach(function (fmt) {
       fetch(src(k, fmt)).then(function (r) { return r.ok ? r.blob() : null; }).then(function (b) { if (b) blobs[k.id + fmt] = b; }).catch(function () {});
@@ -1557,20 +1559,20 @@
     root.innerHTML = KIT.map(function (k) {
       var head = k.group !== lastGroup ? '<h2 class="st-kit-group">' + esc(k.group) + '</h2>' : '';
       lastGroup = k.group;
-      return head + '<figure class="st-kit"><div class="st-kit-prev"><img src="/images/kit/' + k.id + '-story-thumb.jpg?v=6" alt="' + esc(k.name) + ' story graphic" loading="lazy" width="360" height="640" data-prev="' + k.id + '"></div>' +
+      return head + '<figure class="st-kit"><div class="st-kit-prev"><img src="/images/kit/' + k.id + '-story-thumb.jpg?v=7" alt="' + esc(k.name) + ' story graphic" loading="lazy" width="360" height="640" data-prev="' + k.id + '"></div>' +
         '<figcaption><strong>' + esc(k.name) + '</strong><span class="st-kit-btns">' +
         '<button type="button" class="st-btn st-small" data-kit="' + k.id + '" data-fmt="story">Story</button>' +
         '<button type="button" class="st-btn st-small st-line" data-kit="' + k.id + '" data-fmt="post">Post</button></span></figcaption></figure>';
     }).join('');
     $all('[data-kit]', root).forEach(function (btn) {
       var id = btn.getAttribute('data-kit'), fmt = btn.getAttribute('data-fmt');
-      btn.addEventListener('mouseenter', function () { $('[data-prev="' + id + '"]').src = '/images/kit/' + id + '-' + fmt + '-thumb.jpg?v=6'; });
+      btn.addEventListener('mouseenter', function () { $('[data-prev="' + id + '"]').src = '/images/kit/' + id + '-' + fmt + '-thumb.jpg?v=7'; });
       btn.addEventListener('click', function () {
         if (link) copyText(link);
         var name = 'lucy-' + id + '-' + fmt + '.png', b = blobs[id + fmt];
         if (b) { shareFile(b, name, 'Lucy Hartfield\'s wedding party'); return; }
         busy(btn, true);
-        fetch('/images/kit/' + id + '-' + fmt + '.png?v=6').then(function (r) { return r.blob(); })
+        fetch('/images/kit/' + id + '-' + fmt + '.png?v=7').then(function (r) { return r.blob(); })
           .then(function (bl) { busy(btn, false); shareFile(bl, name, 'Lucy Hartfield\'s wedding party'); })
           .catch(function () { busy(btn, false); });
       });
