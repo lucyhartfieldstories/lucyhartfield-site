@@ -1517,6 +1517,7 @@
     { id: 'to-do-list', name: 'My to-do list', group: 'Invite your people' },
     { id: 'debut-author', name: "I'm backing a debut author", group: 'Invite your people' },
     { id: 'table-for-two', name: 'Table for two', group: 'Invite your people' },
+    { id: 'saved-seat', name: 'I saved you a seat', group: 'Invite your people' },
     { id: 'head-table', name: "The view from the head table", group: 'Invite your people' },
     { id: 'kindly-reply', name: "Kindly reply", group: 'Invite your people' },
     { id: 'guest-list', name: "The guest list", group: 'Invite your people' },
