@@ -785,3 +785,14 @@ a.st-pick { text-decoration: none; color: inherit; }
 .st-history tr[hidden] { display: none; }
 .st-tabs .st-new { display: inline-block; margin-left: .4rem; padding: .1rem .45rem; border-radius: 999px; background: var(--berry); color: var(--paper); font-size: .68rem; letter-spacing: .06em; text-transform: uppercase; vertical-align: .12em; }
 .st-tabs .st-new[hidden] { display: none; }
+
+/* Share page: one section per kind of graphic, each collapsed to its first cards */
+.st-kit-sec { max-width: 980px; margin: 0 auto 2.4rem; text-align: center; scroll-margin-top: 5rem; }
+.st-kit-sec .st-kit { text-align: left; }
+.st-kit-sec .st-kit-group { margin: 0 0 1rem; }
+.st-kit-more { margin-top: 1.1rem; }
+.st-jump { max-width: 980px; margin: 0 auto 1.8rem; display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; }
+.st-jump a, .st-jump-all { font: inherit; font-size: .92rem; font-weight: 600; padding: .4rem .85rem; border-radius: 999px; border: 1px solid #EFC3CD; background: #fff; color: var(--berry); text-decoration: none; cursor: pointer; }
+.st-jump a span { font-weight: 400; opacity: .7; margin-left: .15rem; }
+.st-jump-all { background: var(--berry); color: #fff; border-color: var(--berry); }
+.st-jump a:hover { background: var(--blush); }

@@ -1593,17 +1593,62 @@
     if (!root) return;
     var c = creds(), me = c ? cachedMe(c) : null, link = me && me.member ? me.member.refLink : '';
     if (link) $('#st-share-link').innerHTML = 'Your plus-one link gets copied when you tap share: <strong>' + esc(link) + '</strong>';
-    initShareKindness(link);
     var blobs = {}, live = {}, livePrev = {};
-    var lastGroup = '';
-    root.innerHTML = KIT.map(function (k) {
-      var head = k.group !== lastGroup ? '<h2 class="st-kit-group">' + esc(k.group) + '</h2>' : '';
-      lastGroup = k.group;
-      return head + '<figure class="st-kit"><div class="st-kit-prev"><img src="/images/kit/' + k.id + '-story-thumb.webp?v=9" alt="' + esc(k.name) + ' story graphic" loading="lazy" decoding="async" width="480" height="853" data-prev="' + k.id + '"></div>' +
+    // Sections in the order members reach for them: recruiting first, then hype and kindness, then the book extras.
+    var ORDER = ['Invite your people', 'Hype the book', 'Spread kindness', 'Celebrate a milestone', 'Quotes from the book', 'Pick your team'];
+    var groups = {};
+    KIT.forEach(function (k) { (groups[k.group] = groups[k.group] || []).push(k); });
+    var names = ORDER.filter(function (g) { return groups[g]; }).concat(Object.keys(groups).filter(function (g) { return ORDER.indexOf(g) === -1; }));
+    var LIMIT = window.innerWidth <= 520 ? 4 : 6;
+    function slug(g) { return 'kit-' + g.toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, ''); }
+    function card(k, i) {
+      return '<figure class="st-kit"' + (i >= LIMIT ? ' hidden data-extra' : '') + '><div class="st-kit-prev"><img src="/images/kit/' + k.id + '-story-thumb.webp?v=9" alt="' + esc(k.name) + ' story graphic" loading="lazy" decoding="async" width="480" height="853" data-prev="' + k.id + '"></div>' +
         '<figcaption><strong>' + esc(k.name) + '</strong><span class="st-kit-btns">' +
         '<button type="button" class="st-btn st-small" data-kit="' + k.id + '" data-fmt="story">Story</button>' +
         '<button type="button" class="st-btn st-small st-line" data-kit="' + k.id + '" data-fmt="post">Post</button></span></figcaption></figure>';
+    }
+    // The two cards drawn live from the team's numbers and the kindness board sit first under Spread kindness.
+    var liveCards = '<figure class="st-kit" id="st-kit-good" hidden><div class="st-kit-prev"><img alt="The team\'s good things so far" data-kprev="good"></div><figcaption><strong>Good things so far</strong><span class="st-kit-btns"><button type="button" class="st-btn st-small" data-kshare="good" data-fmt="story">Story</button><button type="button" class="st-btn st-small st-line" data-kshare="good" data-fmt="post">Post</button></span></figcaption></figure>' +
+      '<figure class="st-kit" id="st-kit-board" hidden><div class="st-kit-prev"><img alt="Notes from the kindness board" data-kprev="board"></div><figcaption><strong>The kindness board</strong><span class="st-kit-btns"><button type="button" class="st-btn st-small" data-kshare="board" data-fmt="story">Story</button><button type="button" class="st-btn st-small st-line" data-kshare="board" data-fmt="post">Post</button></span></figcaption></figure>';
+    root.innerHTML = names.map(function (g) {
+      var list = groups[g], more = list.length > LIMIT;
+      return '<section class="st-kit-sec" id="' + slug(g) + '"><h2 class="st-kit-group">' + esc(g) + '</h2>' +
+        '<div class="st-share-grid">' + (g === 'Spread kindness' ? liveCards : '') + list.map(card).join('') + '</div>' +
+        (more ? '<button type="button" class="st-btn st-line st-kit-more" data-open="">Show all ' + list.length + '</button>' : '') + '</section>';
     }).join('');
+    function openSec(sec, open) {
+      $all('[data-extra]', sec).forEach(function (f) { f.hidden = !open; });
+      var b = $('.st-kit-more', sec);
+      if (b) { b.setAttribute('data-open', open ? '1' : ''); label(sec); }
+    }
+    // The count on the button is every card in the section, the live kindness cards included once they load.
+    function label(sec) {
+      var b = $('.st-kit-more', sec);
+      if (!b) return;
+      var n = $all('.st-kit', sec).length - $all('.st-kit[id][hidden]', sec).length;
+      b.textContent = b.getAttribute('data-open') === '1' ? 'Show fewer' : 'Show all ' + n;
+    }
+    $all('.st-kit-more', root).forEach(function (b) {
+      b.addEventListener('click', function () {
+        var sec = b.parentNode, open = b.getAttribute('data-open') !== '1';
+        openSec(sec, open);
+        if (!open) sec.scrollIntoView({ block: 'start' });
+      });
+    });
+    var jump = $('#st-share-jump');
+    if (jump) {
+      jump.innerHTML = names.map(function (g) { return '<a href="#' + slug(g) + '">' + esc(g) + ' <span>' + groups[g].length + '</span></a>'; }).join('') +
+        '<button type="button" class="st-jump-all" data-open="">Show everything</button>';
+      var all = $('.st-jump-all', jump);
+      all.addEventListener('click', function () {
+        var open = all.getAttribute('data-open') !== '1';
+        $all('.st-kit-sec', root).forEach(function (s) { openSec(s, open); });
+        all.setAttribute('data-open', open ? '1' : ''); all.textContent = open ? 'Show less' : 'Show everything';
+      });
+    }
+    // A link straight to a section opens it in full.
+    if (location.hash) { var target = document.getElementById(location.hash.slice(1)); if (target && target.classList.contains('st-kit-sec')) { openSec(target, true); target.scrollIntoView(); } }
+    initShareKindness(link, function () { var s = $('#kit-spread-kindness'); if (s) label(s); });
     // Fetch the full images only for cards on or near the screen, so the share sheet still opens right away when tapped.
     function warm(id) { ['story', 'post'].forEach(function (fmt) {
       if (blobs[id + fmt] !== undefined) return;
@@ -1675,9 +1720,8 @@
   }
 
   // Kindness cards on the Share page: drawn live from the team's numbers and the newest board notes.
-  function initShareKindness(link) {
-    var sec = $('#st-share-kind');
-    if (!sec) return;
+  function initShareKindness(link, shown) {
+    if (!$('#st-kit-good')) return;
     var fonts = document.fonts && document.fonts.load ? Promise.all(['128px Parisienne', '72px Gloock', '700 32px Karla', '38px Karla', '600 34px Caveat'].map(function (f) { return document.fonts.load(f); })).catch(function () {}) : Promise.resolve();
     function preview(kind, draw) {
       fonts.then(function () { var img = $('[data-kprev="' + kind + '"]'); if (img) img.src = draw(true).toDataURL('image/jpeg', 0.7); });
@@ -1689,13 +1733,13 @@
     }
     apiGet('tasks').then(function (t) {
       if (!t || !t.ok || !t.good || !t.good.acts) return;
-      lastGood = t.good; sec.hidden = false; $('#st-kit-good').hidden = false;
+      lastGood = t.good; $('#st-kit-good').hidden = false; if (shown) shown();
       preview('good', function (story) { return drawTeamGood(lastGood, story); });
       wire('good', shareTeamGood);
     });
     apiGet('notes').then(function (n) {
       if (!n || !n.ok || !n.count) return;
-      lastNotes = n; sec.hidden = false; $('#st-kit-board').hidden = false;
+      lastNotes = n; $('#st-kit-board').hidden = false; if (shown) shown();
       preview('board', function (story) { return drawBoard(lastNotes, story); });
       wire('board', shareBoard);
     });
