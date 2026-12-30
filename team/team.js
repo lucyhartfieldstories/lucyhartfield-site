@@ -1598,6 +1598,12 @@
     var ORDER = ['Invite your people', 'Hype the book', 'Spread kindness', 'Celebrate a milestone', 'Quotes from the book', 'Pick your team'];
     var groups = {};
     KIT.forEach(function (k) { (groups[k.group] = groups[k.group] || []).push(k); });
+    // Ellie's cards lead each section, newest first. The original set goes last until her versions replace them.
+    var LEGACY = ['save-the-date', 'plus-one', 'bridesmaid', 'admit-one', 'why-i-joined', 'to-do-list', 'book-update', 'rom-com-ahead', 'counting-down', 'shelf', 'sign-spotted', 'my-order', 'team-lila', 'team-nate', 'team-henry', 'team-juliette', 'team-trish'];
+    Object.keys(groups).forEach(function (g) {
+      var fresh = groups[g].filter(function (k) { return LEGACY.indexOf(k.id) === -1; }).reverse();
+      groups[g] = fresh.concat(groups[g].filter(function (k) { return LEGACY.indexOf(k.id) !== -1; }));
+    });
     var names = ORDER.filter(function (g) { return groups[g]; }).concat(Object.keys(groups).filter(function (g) { return ORDER.indexOf(g) === -1; }));
     var LIMIT = window.innerWidth <= 520 ? 4 : 6;
     function slug(g) { return 'kit-' + g.toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, ''); }
