@@ -274,7 +274,7 @@
     }
     var strip = $('#st-good-strip');
     if (strip) {
-      var top = g.tiles.filter(function (x) { return x.value > 0 && x.id !== 'other'; }).sort(function (a, b) { return b.value - a.value; }).slice(0, 2);
+      var top = g.tiles.filter(function (x) { return x.value > 0; }).slice(0, 2); // the tally arrives in display order, most tangible first
       strip.hidden = false;
       strip.innerHTML = '<span class="st-good-heart" aria-hidden="true">♥</span><p><strong>Together we\'ve put ' + g.acts.toLocaleString('en-US') + ' good things into the world.</strong> ' +
         top.map(function (x) { return esc(x.prefix || '') + x.value.toLocaleString('en-US') + ' ' + esc(x.label); }).join(' &middot; ') +
@@ -791,10 +791,12 @@
       html += '<div class="st-field"><span class="st-legend">' + esc(fx.who.label) + '</span><div class="st-chips" role="radiogroup">' +
         fx.who.options.map(function (o, i) { return '<label class="st-chip"><input type="radio" name="who" value="' + esc(o) + '"><span>' + esc(o) + '</span></label>'; }).join('') + '</div></div>';
     }
-    if (fx && fx.amount) {
-      var dollars = fx.amount.kind === 'dollars';
-      html += '<div class="st-field"><label for="lg-amount">' + esc(fx.amount.label) + '</label><div class="st-amount">' + (dollars ? '<span aria-hidden="true">$</span>' : '') +
-        '<input id="lg-amount" name="amount" type="number" inputmode="decimal" min="0" step="' + (dollars ? '0.01' : '1') + '" placeholder="' + (dollars ? '5' : '20') + '">' + (dollars ? '' : '<span>minutes</span>') + '</div></div>';
+    // Photo tasks can ask for a number too (books left, dollars given), so the amount doesn't depend on the task being a quick one.
+    var ax = (t.fields && t.fields.amount) || null;
+    if (ax) {
+      var dollars = ax.kind === 'dollars', books = ax.kind === 'books';
+      html += '<div class="st-field"><label for="lg-amount">' + esc(ax.label) + '</label><div class="st-amount">' + (dollars ? '<span aria-hidden="true">$</span>' : '') +
+        '<input id="lg-amount" name="amount" type="number" inputmode="' + (dollars ? 'decimal' : 'numeric') + '" min="0" step="' + (dollars ? '0.01' : '1') + '" placeholder="' + (dollars ? '5' : books ? '1' : '20') + '">' + (dollars ? '' : '<span>' + (books ? 'books' : 'minutes') + '</span>') + '</div></div>';
     }
     if (needsShot) {
       var multi = t.unit === 'count' && maxCount > 1;
