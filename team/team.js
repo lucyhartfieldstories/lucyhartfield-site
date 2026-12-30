@@ -1564,6 +1564,7 @@
     { id: 'team-kat', name: "Team Kat", group: 'Pick your team' },
     { id: 'team-joel', name: "Team Joel", group: 'Pick your team' },
     { id: 'team-sarah', name: "Team Sarah", group: 'Pick your team' },
+    { id: 'team-tank', name: "Team Tank", group: 'Pick your team' },
     { id: 'lila-or-nate', name: "Are you a Lila or a Nate?", group: 'Pick your team' },
     { id: 'pick-your-slice', name: "Pick your slice", group: 'Pick your team' }
   ];
