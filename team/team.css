@@ -796,3 +796,6 @@ a.st-pick { text-decoration: none; color: inherit; }
 .st-jump a span { font-weight: 400; opacity: .7; margin-left: .15rem; }
 .st-jump-all { background: var(--berry); color: #fff; border-color: var(--berry); }
 .st-jump a:hover { background: var(--blush); }
+.st-jump { scroll-margin-top: 5rem; }
+.st-totop { position: fixed; right: 1rem; bottom: 1rem; z-index: 40; font: inherit; font-size: .9rem; font-weight: 600; padding: .6rem 1rem; border-radius: 999px; border: 0; background: var(--berry); color: #fff; box-shadow: 0 6px 18px rgba(42, 36, 64, .22); cursor: pointer; }
+.st-totop[hidden] { display: none; }

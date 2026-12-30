@@ -1652,6 +1652,15 @@
         all.setAttribute('data-open', open ? '1' : ''); all.textContent = open ? 'Show less' : 'Show everything';
       });
     }
+    // A "Sections" button follows the member down the page and brings them back to the jump links.
+    if (jump) {
+      var up = document.createElement('button');
+      up.type = 'button'; up.className = 'st-totop'; up.hidden = true; up.innerHTML = '\u2191 Sections';
+      up.addEventListener('click', function () { jump.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+      document.body.appendChild(up);
+      var onScroll = function () { up.hidden = jump.getBoundingClientRect().bottom > 0; };
+      window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+    }
     // A link straight to a section opens it in full.
     if (location.hash) { var target = document.getElementById(location.hash.slice(1)); if (target && target.classList.contains('st-kit-sec')) { openSec(target, true); target.scrollIntoView(); } }
     initShareKindness(link, function () { var s = $('#kit-spread-kindness'); if (s) label(s); });
