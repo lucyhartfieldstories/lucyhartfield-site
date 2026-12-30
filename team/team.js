@@ -1560,7 +1560,12 @@
     { id: 'team-nate', name: 'Team Nate', group: 'Pick your team' },
     { id: 'team-henry', name: 'Team Henry', group: 'Pick your team' },
     { id: 'team-juliette', name: 'Team Juliette', group: 'Pick your team' },
-    { id: 'team-trish', name: 'Team Trish', group: 'Pick your team' }
+    { id: 'team-trish', name: 'Team Trish', group: 'Pick your team' },
+    { id: 'team-kat', name: "Team Kat", group: 'Pick your team' },
+    { id: 'team-joel', name: "Team Joel", group: 'Pick your team' },
+    { id: 'team-sarah', name: "Team Sarah", group: 'Pick your team' },
+    { id: 'lila-or-nate', name: "Are you a Lila or a Nate?", group: 'Pick your team' },
+    { id: 'pick-your-slice', name: "Pick your slice", group: 'Pick your team' }
   ];
   function initShare() {
     $all('[data-copy]').forEach(function (b) { b.addEventListener('click', function () { copyText(b.getAttribute('data-copy'), b); }); });
