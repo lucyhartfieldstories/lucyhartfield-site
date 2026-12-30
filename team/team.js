@@ -1594,7 +1594,7 @@
     var c = creds(), me = c ? cachedMe(c) : null, link = me && me.member ? me.member.refLink : '';
     if (link) $('#st-share-link').innerHTML = 'Your plus-one link gets copied when you tap share: <strong>' + esc(link) + '</strong>';
     initShareKindness(link);
-    var blobs = {};
+    var blobs = {}, live = {}, livePrev = {};
     var lastGroup = '';
     root.innerHTML = KIT.map(function (k) {
       var head = k.group !== lastGroup ? '<h2 class="st-kit-group">' + esc(k.group) + '</h2>' : '';
@@ -1608,7 +1608,7 @@
     function warm(id) { ['story', 'post'].forEach(function (fmt) {
       if (blobs[id + fmt] !== undefined) return;
       blobs[id + fmt] = null;
-      fetch('/images/kit/' + id + '-' + fmt + '.png?v=8').then(function (r) { return r.ok ? r.blob() : null; }).then(function (b) { if (b) blobs[id + fmt] = b; else delete blobs[id + fmt]; }).catch(function () { delete blobs[id + fmt]; });
+      fetch('/images/kit/' + id + '-' + fmt + '.png?v=8').then(function (r) { return r.ok ? r.blob() : null; }).then(function (b) { if (live[id + fmt]) return; if (b) blobs[id + fmt] = b; else delete blobs[id + fmt]; }).catch(function () { if (!live[id + fmt]) delete blobs[id + fmt]; });
     }); }
     if ('IntersectionObserver' in window) {
       var io = new IntersectionObserver(function (entries) {
@@ -1623,7 +1623,7 @@
     }
     $all('[data-kit]', root).forEach(function (btn) {
       var id = btn.getAttribute('data-kit'), fmt = btn.getAttribute('data-fmt');
-      btn.addEventListener('mouseenter', function () { $('[data-prev="' + id + '"]').src = '/images/kit/' + id + '-' + fmt + '-thumb.webp?v=9'; });
+      btn.addEventListener('mouseenter', function () { $('[data-prev="' + id + '"]').src = livePrev[id + fmt] || '/images/kit/' + id + '-' + fmt + '-thumb.webp?v=9'; });
       btn.addEventListener('click', function () {
         if (link) copyText(link);
         var name = 'lucy-' + id + '-' + fmt + '.png', b = blobs[id + fmt];
@@ -1634,6 +1634,44 @@
           .catch(function () { busy(btn, false); });
       });
     });
+    liveNumbers(blobs, live, livePrev);
+  }
+
+  /* "By the numbers": Ellie's card with today's team numbers drawn in. If anything fails, the card stays as the saved image. */
+  function liveNumbers(blobs, live, livePrev) {
+    var id = 'by-the-numbers';
+    if (!$('[data-prev="' + id + '"]')) return;
+    var L = {
+      story: { w: 1080, h: 1920, size: 92, max: 350, cx: [309.5, 769.5], base: [591, 900] },
+      post: { w: 1080, h: 1350, size: 65, max: 310, cx: [339.5, 739.5], base: [420, 641] }
+    };
+    var order = [['dollars', 'strangers'], ['hours', 'checked']];
+    function img(src) { return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = no; i.src = src; }); }
+    var font = window.FontFace && document.fonts ? new FontFace('LH Numbers', 'url(/fonts/dm-serif-numbers.woff2)').load().then(function (f) { document.fonts.add(f); }) : Promise.reject();
+    Promise.all([apiGet('tasks'), img('/images/kit/' + id + '-story-blank.png?v=1'), img('/images/kit/' + id + '-post-blank.png?v=1'), font]).then(function (r) {
+      var g = r[0] && r[0].ok && r[0].good, vals = {};
+      if (!g || !g.tiles) return;
+      g.tiles.forEach(function (t) { vals[t.id] = (t.prefix || '') + Math.round(Number(t.value) || 0).toLocaleString('en-US'); });
+      if (order.some(function (row) { return row.some(function (k) { return !vals[k]; }); })) return;
+      [['story', r[1]], ['post', r[2]]].forEach(function (p) {
+        var fmt = p[0], l = L[fmt], c = document.createElement('canvas');
+        c.width = l.w; c.height = l.h;
+        var x = c.getContext('2d');
+        x.drawImage(p[1], 0, 0, l.w, l.h);
+        x.fillStyle = '#8C2F4B'; x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+        order.forEach(function (row, ri) { row.forEach(function (k, ci) {
+          var s = l.size;
+          x.font = s + 'px "LH Numbers"';
+          var w = x.measureText(vals[k]).width;
+          if (w > l.max) { s = Math.floor(s * l.max / w); x.font = s + 'px "LH Numbers"'; }
+          x.fillText(vals[k], l.cx[ci], l.base[ri]);
+        }); });
+        live[id + fmt] = true;
+        livePrev[id + fmt] = c.toDataURL('image/jpeg', 0.8);
+        if (fmt === 'story') $('[data-prev="' + id + '"]').src = livePrev[id + fmt];
+        c.toBlob(function (b) { if (b) blobs[id + fmt] = b; }, 'image/png');
+      });
+    }).catch(function () {});
   }
 
   // Kindness cards on the Share page: drawn live from the team's numbers and the newest board notes.
