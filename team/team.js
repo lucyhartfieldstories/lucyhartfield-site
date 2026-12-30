@@ -1575,6 +1575,7 @@
     { id: 'book-for-stranger', name: "I left a book for a stranger", group: 'Spread kindness' },
     { id: 'deeds-receipt', name: "Good deeds receipt", group: 'Spread kindness' },
     { id: 'thank-you-note', name: "Thank-you note", group: 'Spread kindness' },
+    { id: 'january-theme', name: "January theme: help a neighbor", group: 'Spread kindness' },
     { id: 'team-lila', name: 'Team Lila', group: 'Pick your team' },
     { id: 'team-nate', name: 'Team Nate', group: 'Pick your team' },
     { id: 'team-henry', name: 'Team Henry', group: 'Pick your team' },
