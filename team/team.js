@@ -1589,7 +1589,7 @@
     root.innerHTML = KIT.map(function (k) {
       var head = k.group !== lastGroup ? '<h2 class="st-kit-group">' + esc(k.group) + '</h2>' : '';
       lastGroup = k.group;
-      return head + '<figure class="st-kit"><div class="st-kit-prev"><img src="/images/kit/' + k.id + '-story-thumb.webp?v=8" alt="' + esc(k.name) + ' story graphic" loading="lazy" decoding="async" width="480" height="853" data-prev="' + k.id + '"></div>' +
+      return head + '<figure class="st-kit"><div class="st-kit-prev"><img src="/images/kit/' + k.id + '-story-thumb.webp?v=9" alt="' + esc(k.name) + ' story graphic" loading="lazy" decoding="async" width="480" height="853" data-prev="' + k.id + '"></div>' +
         '<figcaption><strong>' + esc(k.name) + '</strong><span class="st-kit-btns">' +
         '<button type="button" class="st-btn st-small" data-kit="' + k.id + '" data-fmt="story">Story</button>' +
         '<button type="button" class="st-btn st-small st-line" data-kit="' + k.id + '" data-fmt="post">Post</button></span></figcaption></figure>';
@@ -1598,7 +1598,7 @@
     function warm(id) { ['story', 'post'].forEach(function (fmt) {
       if (blobs[id + fmt] !== undefined) return;
       blobs[id + fmt] = null;
-      fetch('/images/kit/' + id + '-' + fmt + '.png?v=7').then(function (r) { return r.ok ? r.blob() : null; }).then(function (b) { if (b) blobs[id + fmt] = b; else delete blobs[id + fmt]; }).catch(function () { delete blobs[id + fmt]; });
+      fetch('/images/kit/' + id + '-' + fmt + '.png?v=8').then(function (r) { return r.ok ? r.blob() : null; }).then(function (b) { if (b) blobs[id + fmt] = b; else delete blobs[id + fmt]; }).catch(function () { delete blobs[id + fmt]; });
     }); }
     if ('IntersectionObserver' in window) {
       var io = new IntersectionObserver(function (entries) {
@@ -1613,13 +1613,13 @@
     }
     $all('[data-kit]', root).forEach(function (btn) {
       var id = btn.getAttribute('data-kit'), fmt = btn.getAttribute('data-fmt');
-      btn.addEventListener('mouseenter', function () { $('[data-prev="' + id + '"]').src = '/images/kit/' + id + '-' + fmt + '-thumb.webp?v=8'; });
+      btn.addEventListener('mouseenter', function () { $('[data-prev="' + id + '"]').src = '/images/kit/' + id + '-' + fmt + '-thumb.webp?v=9'; });
       btn.addEventListener('click', function () {
         if (link) copyText(link);
         var name = 'lucy-' + id + '-' + fmt + '.png', b = blobs[id + fmt];
         if (b) { shareFile(b, name, 'Lucy Hartfield\'s wedding party'); return; }
         busy(btn, true);
-        fetch('/images/kit/' + id + '-' + fmt + '.png?v=7').then(function (r) { return r.blob(); })
+        fetch('/images/kit/' + id + '-' + fmt + '.png?v=8').then(function (r) { return r.blob(); })
           .then(function (bl) { busy(btn, false); shareFile(bl, name, 'Lucy Hartfield\'s wedding party'); })
           .catch(function () { busy(btn, false); });
       });
